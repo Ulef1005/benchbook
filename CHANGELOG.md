@@ -28,6 +28,7 @@
 - The demo's battery figures. They're recalculated from the chip makers' datasheets, and the reason
   for choosing the board is a different one now.
 - `scripts/relations.py` missed relations in which a page names itself by its title.
+- The commit hook no longer blocks everybody who isn't the maintainer.
 - The website's privacy check looks at the text of unpublished pages, not only at file names, and
   runs on every pull request.
 

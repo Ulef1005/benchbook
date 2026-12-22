@@ -10,10 +10,11 @@ name in Latin-1 text is still found. A git error fails the check.
 The patterns are the maintainer's own, one regular expression per line, `#` starts a comment, matched case-insensitively.
 They live outside the repository and never go to CI: BENCHBOOK_PRIVATE_PATTERNS_FILE, else the shared file in ai-wiki
 (~/Workspace/ai-wiki/scripts/brick-work-private-patterns.txt; Ulf, 2026-11-26: "Reuse brick-work's file"). A missing file
-fails the check on the Mac; on GitHub Actions the check says it cannot run there and passes. A hit prints the path and
+fails the check for the maintainer (the variable is set, or ~/Workspace/ai-wiki exists). Everybody else has no such list:
+the check says so and passes, so the commit hook works in any clone. On GitHub Actions it says it cannot run and passes. A hit prints the path and
 line number only, never the matched text, because this output can land in a public log.
 
-Exit 0 clean, 1 a private name found or the patterns file missing, 2 usage."""
+Exit 0 clean or no list to check against, 1 a private name found or the maintainer's patterns file missing, 2 usage."""
 import os
 import re
 import subprocess
@@ -51,6 +52,10 @@ def main(argv):
         return 0
     path = Path(os.environ.get("BENCHBOOK_PRIVATE_PATTERNS_FILE", DEFAULT)).expanduser()
     if not path.is_file():
+        if "BENCHBOOK_PRIVATE_PATTERNS_FILE" not in os.environ and not DEFAULT.parents[1].is_dir():
+            print("private names: not checked, there is no list on this computer (to use one of your own: "
+                  "BENCHBOOK_PRIVATE_PATTERNS_FILE)")
+            return 0
         print(f"private names: FAILED, no patterns file at {path} (set BENCHBOOK_PRIVATE_PATTERNS_FILE)", file=sys.stderr)
         return 1
     rx = patterns(path)
