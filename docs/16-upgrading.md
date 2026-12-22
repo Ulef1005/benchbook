@@ -45,8 +45,10 @@ python3 scripts/lint.py
 ```
 
 0.1.0 had no lint script, so the first run on a grown wiki can report a lot. **Errors** are worth
-fixing now: a missing field, a broken link, a page in the wrong folder. **Warnings** can wait until
-you touch the page anyway. Turn on the commit hook once the errors are at zero.
+fixing now: a missing field, a broken link, a page in the wrong folder, an open
+project without a `## Relations` section. **Warnings** can wait until
+you touch the page anyway. One of them will be about the length of your `agents-core.md`: that goes away
+with the split in step 2. Turn on the commit hook once the errors are at zero.
 
 ## 4. History moves to its own page, when you touch it
 

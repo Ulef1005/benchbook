@@ -4,7 +4,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 const examples = [
   { kicker: "Something breaks", title: "“The dishwasher doesn't drain again. Repair it?”",
-    body: "Up to €150, yes. You set that limit in August, after the last repair. Clean the filter first; if the pump hums, it's only blocked.",
+    body: "Up to €150, yes. You set that limit in August, when you replaced the pump. Clean the filter first; if the pump hums, it's only blocked.",
     page: "dishwasher", href: "/wiki/home/dishwasher/" },
   { kicker: "You forgot why", title: "“Why can't I update the hallway display?”",
     body: "You pinned its firmware in August. The newer version never let the board sleep: four days of battery instead of five months, and nothing in the logs.",
@@ -63,14 +63,14 @@ const problems = [
 
     <div class="terminal" aria-hidden="true">
       <div class="dots"><i></i><i></i><i></i></div>
-      <div><span class="dim">you</span> the wrong pump came. two versions exist, order by</div>
-      <div>&nbsp;&nbsp;&nbsp; the number on the door, not the shop's photo</div>
-      <div class="dim">→ noted in dishwasher-repair, 19 August</div>
-      <div class="gap"></div>
-      <div><span class="dim">you</span> fixed. what if it breaks again?</div>
-      <div class="dim">→ your call: up to which price would you repair it?</div>
+      <div><span class="dim">you</span> i'll repair the dishwasher. the pump is €38</div>
+      <div class="dim">→ and if it breaks again? up to which price?</div>
       <div><span class="dim">you</span> 150</div>
       <div class="dim">→ limit added to the dishwasher's page <span class="neon">(ok? y)</span></div>
+      <div class="gap"></div>
+      <div><span class="dim">you</span> fixed. first they sent the wrong pump: order by</div>
+      <div>&nbsp;&nbsp;&nbsp; the number on the door, not the shop's photo</div>
+      <div class="dim">→ noted in dishwasher-repair, 19 August</div>
       <div class="gap"></div>
       <div class="dim">two years later</div>
       <div><span class="dim">you</span> it doesn't drain again. repair it?</div>

@@ -26,8 +26,8 @@ yourself: the wording will differ, the facts and the pages won't.
 
 > **You:** The dishwasher doesn't drain again. Should I have it repaired?
 >
-> **Agent:** Up to €150, yes. You set that limit in August, after the last repair (new drain pump,
-> €38). Above it, replace. Clean the filter first; if the pump hums, it's only blocked.
+> **Agent:** Up to €150, yes. You set that limit in August, when you fitted the new drain pump (€38).
+> Above it, replace. Clean the filter first; if the pump hums, it's only blocked.
 > Order by the model number on the door: last time the photo in the shop showed the wrong pump.
 > *([dishwasher](wiki/home/entities/dishwasher.md),
 > [dishwasher-repair](wiki/projects/completed/dishwasher-repair.md))*
@@ -42,8 +42,7 @@ yourself: the wording will differ, the facts and the pages won't.
 > **You:** Let's go on with the office sensor.
 >
 > **Agent:** You chose the €35 sensor, because the €12 one jumps when somebody uses a cleaning
-> spray. Nothing is bought, and the plan isn't approved. First open question: where should the
-> reading go?
+> spray. Nothing is bought, and the plan isn't approved. Still open: where should the reading go?
 > *([handoff](wiki/handoffs/office-air-quality-sensor-handoff.md))*
 
 You didn't write any of those pages. They were filed while the work happened, and you said yes to

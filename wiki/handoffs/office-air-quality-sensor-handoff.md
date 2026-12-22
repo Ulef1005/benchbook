@@ -25,8 +25,8 @@ waits for approval.
 
 ## State
 
-- **Finished:** the sensor choice, recorded in the project's `## Log`.
-- **Waiting for a human:** two open questions and the plan approval. No ordering before that.
+- **Finished:** the sensor choice and the power supply (mains), in the project's § Open Questions.
+- **Waiting for a human:** one open question and the plan approval. No ordering before that.
 
 ## Open Threads
 
