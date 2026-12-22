@@ -267,7 +267,8 @@ def main():
     # ---- Frontmatter: required fields, enums, tag vocabulary
     for path, (fm, body) in pages.items():
         for field in UNIVERSAL_REQUIRED:
-            if field not in fm or (fm[field] == "" and field != "sources"):
+            # the parser returns an empty value as [], the start of a block list
+            if field not in fm or (fm[field] in ("", []) and field != "sources"):
                 rep.err("Frontmatter", f"{rel(path)}: missing `{field}:`")
         ptype = fm.get("type", "")
         if ptype and ptype not in all_types:

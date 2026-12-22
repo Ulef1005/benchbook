@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""Tests for lint.py: each check fires on a page that breaks its rule, and stays quiet on a good one.
+
+    python3 scripts/test_lint.py
+
+Standard library only, like lint.py itself. Every test builds a tiny wiki in a temporary folder.
+"""
+import contextlib
+import io
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import lint  # noqa: E402
+
+ENTITY = {"title": "Lamp", "type": "entity", "created": "2026-01-02", "domain": "home",
+          "publish": "false", "status": "owned", "tags": "[light]", "sources": "[]"}
+LONG = "word " * 80
+PROJECT_BODY = ("## Summary\n\nx\n\n## Relations\n\n| Subject | Predicate | Object |\n|---|---|---|\n"
+                "| a | uses | b |\n\n## Use Cases\n\nx\n\n## Hard- and Software\n\nx\n\n"
+                "## Plan / Phases\n\nx\n\n## Open Questions\n\nx\n\n## Log\n\nx\n")
+
+
+def page(fm, body=LONG):
+    return "---\n" + "".join(f"{k}: {v}\n" for k, v in fm.items()) + "---\n\n" + body
+
+
+class LintTest(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp(prefix="lint-")).resolve()
+        self.addCleanup(shutil.rmtree, self.root)
+        self.write("wiki/index-home.md",
+                   page({**ENTITY, "title": "Index", "type": "overview"},
+                        "- [Lamp](home/entities/lamp.md) — a lamp\n"))
+        self.lamp()
+
+    def write(self, path, text):
+        p = self.root / path
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text, encoding="utf-8")
+
+    def lamp(self, body=LONG, drop=(), **changes):
+        fm = {k: v for k, v in {**ENTITY, **changes}.items() if k not in drop}
+        self.write("wiki/home/entities/lamp.md", page(fm, body))
+
+    def project(self, body=PROJECT_BODY, status="active"):
+        self.write("wiki/projects/plan.md",
+                   page({**ENTITY, "type": "project", "domain": "projects", "status": status}, body))
+
+    def run_lint(self, *args):
+        out = io.StringIO()
+        with mock.patch.multiple(lint, ROOT=self.root, WIKI=self.root / "wiki",
+                                 SKILLS_DIR=self.root / ".claude" / "skills"), \
+                mock.patch.object(sys, "argv", ["lint.py", *args]), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            code = lint.main()
+        return code, out.getvalue()
+
+    def assertError(self, text):
+        code, out = self.run_lint("--quiet")
+        self.assertIn(text, out)
+        self.assertEqual(code, 1, out)
+
+    def assertWarning(self, text):
+        code, out = self.run_lint()
+        self.assertIn(text, out)
+        self.assertEqual(code, 0, out)
+
+    def test_good_wiki_is_clean(self):
+        code, out = self.run_lint()
+        self.assertEqual(code, 0, out)
+        self.assertIn("0 error(s), 0 warning(s)", out)
+
+    # frontmatter
+    def test_no_frontmatter(self):
+        self.write("wiki/home/entities/x.md", "# X\n")
+        self.assertError("no YAML frontmatter")
+
+    def test_each_required_field(self):
+        for field in ("title", "type", "created", "domain", "publish", "sources"):
+            with self.subTest(field):
+                self.lamp(drop=(field,))
+                self.assertError(f"missing `{field}:`")
+
+    def test_empty_required_field(self):
+        self.lamp(title="")
+        self.assertError("missing `title:`")
+
+    def test_empty_sources_is_fine(self):
+        self.lamp(sources="")
+        self.assertEqual(self.run_lint("--quiet")[0], 0)
+
+    def test_unknown_type(self):
+        self.lamp(type="gadget")
+        self.assertError("unknown type `gadget`")
+
+    def test_publish_must_be_boolean(self):
+        self.lamp(publish="maybe")
+        self.assertError("`publish:` must be true or false")
+
+    def test_bad_date(self):
+        self.lamp(created="02.01.2026")
+        self.assertError("is not YYYY-MM-DD")
+
+    def test_entity_status(self):
+        self.lamp(status="broken")
+        self.assertError("entity status `broken`")
+
+    def test_reference_needs_shape_tag(self):
+        self.lamp(type="reference")
+        self.assertError("needs one shape tag")
+
+    def test_domain_must_match_folder(self):
+        self.write("wiki/knowledge/entities/y.md", page({**ENTITY, "domain": "knowledge"}))
+        self.lamp(domain="knowledge")
+        self.assertError("but the file sits under wiki/home/")
+
+    # templates
+    def test_source_sections(self):
+        self.write("wiki/sources/s.md", page({**ENTITY, "type": "source"}, "## Summary\n\nx\n"))
+        self.assertError("missing `## Sources`")
+
+    def test_good_project(self):
+        self.project()
+        self.assertEqual(self.run_lint("--quiet"), (0, ""))
+
+    def test_project_missing_section(self):
+        self.project(PROJECT_BODY.replace("## Open Questions", "## Ideas"))
+        self.assertError("missing `## Open Questions`")
+
+    def test_project_section_order(self):
+        self.project(PROJECT_BODY.replace("## Log", "## T").replace("## Use Cases", "## Log")
+                     .replace("## T", "## Use Cases"))
+        self.assertError("out of order")
+
+    def test_open_project_needs_relations(self):
+        self.project(PROJECT_BODY.replace("## Relations", "## Relationship"))
+        self.assertError("requires a `## Relations` section")
+
+    def test_deployed_project_needs_backup(self):
+        self.project(status="deployed")
+        self.assertError("also requires `## Backup Concept`")
+
+    # links
+    def test_broken_link(self):
+        self.lamp(LONG + "[gone](gone.md)")
+        self.assertError("`gone.md` does not resolve")
+
+    def test_link_in_code_is_ignored(self):
+        self.lamp(LONG + "`[gone](gone.md)`\n\n```\n[gone](gone.md)\n```\n")
+        self.assertEqual(self.run_lint("--quiet")[0], 0)
+
+    def test_raw_link(self):
+        self.lamp(LONG + "[file](../../../raw/a.pdf)")
+        self.assertError("raw paths belong in frontmatter")
+
+    def test_dead_index_link(self):
+        (self.root / "wiki/home/entities/lamp.md").unlink()
+        self.assertError("dead link `home/entities/lamp.md`")
+
+    def test_sync_duplicate(self):
+        self.write("wiki/home/entities/lamp 2.md", page(ENTITY))
+        self.assertError("sync-tool artifact")
+
+    # log, scripts, skills
+    def test_log_op(self):
+        self.write("wiki/log/log.md", page(ENTITY, "## [2026-01-02] update | Lamp\n\nx\n"))
+        self.assertError("`update` is not a valid op")
+
+    def test_literal_secret(self):
+        self.write("scripts/x/conf.yaml", "password: hunter2\n")
+        self.assertError("looks like a literal value")
+
+    def test_secret_reference_is_fine(self):
+        self.write("scripts/x/conf.yaml", "password: ${DB_PASSWORD}\n")
+        self.assertEqual(self.run_lint("--quiet")[0], 0)
+
+    def test_skill_name(self):
+        self.write(".claude/skills/a/SKILL.md", "---\nname: b\ndescription: x\n---\n")
+        self.assertError("directory name")
+
+    # warnings never block
+    def test_warnings(self):
+        for name, body, text in (
+                ("predicate", LONG + "\n## Relations\n\n| Subject | Predicate | Object |\n|---|---|---|\n"
+                              "| a | likes | b |\n", "`likes` is not in the controlled vocabulary"),
+                ("thin", "short", "real page, or a stub?"),
+                ("long", "word " * 3100, "consider splitting")):
+            with self.subTest(name):
+                self.lamp(body)
+                self.assertWarning(text)
+
+    def test_unlisted_page(self):
+        self.write("wiki/home/entities/z.md", page(ENTITY))
+        self.assertWarning("not listed in any index file")
+
+    def test_history_does_not_count_as_length(self):
+        self.lamp(LONG + "\n## Change History\n\n" + "word " * 3100)
+        self.assertNotIn("consider splitting", self.run_lint()[1])
+
+
+if __name__ == "__main__":
+    unittest.main()
