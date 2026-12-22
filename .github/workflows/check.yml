@@ -1,4 +1,4 @@
-# The ci tier of benchbook's gate (Repo Gates): the gitleaks action and scripts/check.sh (lint) on every push to main,
+# The ci tier of benchbook's gate (Repo Gates): the gitleaks action, scripts/check.sh (lint and its tests) and the site build on every push to main,
 # a pull request marked ready and manual start. A draft runs nothing. The private-names check runs only on the Mac (the patterns file never leaves it).
 name: check
 
@@ -40,3 +40,11 @@ jobs:
         run: echo "GATE_SECRET_SCAN=done" >> "$GITHUB_ENV"
       - name: scripts/check.sh
         run: bash scripts/check.sh
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        if: ${{ !cancelled() }}   # a lint error must not hide a site error
+        with:
+          node-version: 22   # as in deploy.yml
+      - name: Website (privacy tests, build, privacy check on the build)
+        if: ${{ !cancelled() }}
+        working-directory: site
+        run: npm ci --no-fund --no-audit && npm test && npm run build

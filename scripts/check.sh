@@ -7,7 +7,9 @@
 #
 # id             tier          trigger   catches
 # lint           land, ci      always    wiki lint errors (frontmatter, links, folders)
+# lint-tests     land, ci      always    a lint check that stopped firing, or fires on a good page (scripts/test_lint.py)
 # private-names  commit, land  always    the maintainer's private names (patterns file outside the repo, never in CI)
+# site           ci            always    a site that does not build, unpublished text in the build (check.yml, last steps)
 # secrets        land          always    secrets in the history (CI: the workflow's gitleaks action, with its marker)
 #
 # Every step runs, so one failure cannot hide another; the failed steps are listed at the end.
@@ -40,6 +42,7 @@ secrets() {
 }
 
 step lint python3 scripts/lint.py --quiet
+step lint-tests python3 scripts/test_lint.py
 step private-names python3 scripts/check_private_names.py
 step secrets secrets
 
