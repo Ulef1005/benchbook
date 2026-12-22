@@ -70,8 +70,8 @@ plan approval gate — see [09 — Projects](../../docs/09-projects.md).
 - [x] **NDIR or eCO₂?** → **NDIR** (2026-08-29) — an estimate that
       misreads on cleaning products fails the one job this sensor has; the ~€23 premium over
       eCO₂ buys a reading worth trusting.
-- [ ] Mains or battery? Mains is easy here, which removes the constraint that shaped the
-      hallway build — worth not copying that design out of habit.
+- [x] **Mains or battery?** → **Mains** (2026-08-29) — there is a socket behind the desk, and an NDIR
+      sensor has to warm up on every wake. The battery shaped the hallway build; nothing here needs it.
 - [ ] Where does the reading go — a small display, an existing dashboard, or a notification?
 
 ## Log
