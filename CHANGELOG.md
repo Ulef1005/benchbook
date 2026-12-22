@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Security problems can be reported privately on GitHub.
+
 ## 0.2.0 (2026-12-22)
 
 **New**

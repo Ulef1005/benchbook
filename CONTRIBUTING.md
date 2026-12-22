@@ -15,8 +15,8 @@ The most useful reports:
 
 Never paste private pages from your own wiki. Make up an example instead.
 
-**A security problem**, such as private text that ends up on a published site: open an issue that says
-only that you found one, without the details, and the maintainer will ask you for them in private.
+**A security problem**, such as private text that ends up on a published site: please
+[report it privately](https://github.com/Ulef1005/benchbook/security/advisories/new), not in an issue.
 
 ## Pull requests
 
