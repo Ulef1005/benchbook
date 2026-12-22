@@ -75,6 +75,40 @@ class LintTest(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertIn("0 error(s), 0 warning(s)", out)
 
+    # claim-level citations and contract size
+    def reference(self, sources, body):
+        self.write("wiki/home/references/boards.md",
+                   page({**ENTITY, "type": "reference", "tags": "[comparison]", "sources": sources},
+                        LONG + "\n\n" + body))
+
+    def test_citation_without_source(self):
+        self.reference("\n  - id: spec\n    url: https://example.com", "A [@spec], B [@other].")
+        self.assertWarning("`[@other]` has no source with that id")
+
+    def test_source_never_cited(self):
+        self.reference("\n  - id: spec\n    url: https://example.com", "No claim.")
+        self.assertWarning("source `spec` is listed but never cited")
+
+    def test_duplicate_source_id(self):
+        self.reference("\n  - id: spec\n  - id: spec", "A [@spec].")
+        self.assertWarning("duplicate source id `spec`")
+
+    def test_good_citations_and_plain_sources_are_quiet(self):
+        for sources, body in (("\n  - id: spec\n    url: https://example.com", "A [@spec]."),
+                              ('["some-page"]', "Shown as code: `[@id]`.")):
+            self.reference(sources, body)
+            self.assertNotIn("Citations", self.run_lint()[1])
+
+    def test_contract_too_long(self):
+        self.write("agents-core.md", "word " * lint.CORE_MAX_WORDS)
+        self.assertNotIn("Contract size", self.run_lint()[1])
+        self.write("agents-core.md", "word " * (lint.CORE_MAX_WORDS + 1))
+        self.assertWarning("agents-core.md: 1201 words (limit 1200)")
+
+    def test_python_cache_is_not_a_script_folder(self):
+        self.write("scripts/__pycache__/x.pyc", "")
+        self.assertNotIn("__pycache__", self.run_lint()[1])
+
     # frontmatter
     def test_no_frontmatter(self):
         self.write("wiki/home/entities/x.md", "# X\n")

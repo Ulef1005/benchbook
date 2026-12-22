@@ -15,7 +15,7 @@ Recipes and the reference material around them.
 
 ## Install
 
-1. Add a dispatch row in `agents-core.md` § 3 pointing at
+1. Add a dispatch row in `agents-core-detail.md` § 3 pointing at
    `domains/cooking/agents-domain-cooking.md`
 2. Add `cooking` to the domain list in `agents-core.md` § 4
 3. Add `recipe` to the `type:` enum in `agents-page-conventions.md`

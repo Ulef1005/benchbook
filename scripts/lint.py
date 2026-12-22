@@ -72,6 +72,8 @@ BLOAT_EXEMPT_TYPES = {"project", "source", "reference", "trip"}
 BLOAT_SHOW = 10                              # the rest is a standing backlog, not a list
 THIN_WORDS = 60
 
+CORE_MAX_WORDS = 1200                        # agents-core.md is read every session (Hard Rule 11)
+
 INDEX_ENTRY_WORDS = 30                       # per-entry cap in index files
 INDEX_ENTRY_SHOW = 10
 
@@ -328,6 +330,29 @@ def main():
                      f"{rel(path)}: has `source_url:` but no `## Content` "
                      f"(tag `content-exempt` if that is deliberate)")
 
+    # ---- Claim-level citations: reference pages whose `sources:` entries carry an `id:`
+    for path, (fm, body) in pages.items():
+        srcs = fm.get("sources", [])
+        ids = [s[3:].strip().strip("\"'") for s in srcs if s.startswith("id:")] \
+            if isinstance(srcs, list) else []
+        cited = set(re.findall(r"\[@([\w.-]+)\]", strip_code(body)))
+        if fm.get("type") != "reference" or not (ids or cited):
+            continue
+        for c in sorted(cited - set(ids)):
+            rep.warn("Citations", f"{rel(path)}: `[@{c}]` has no source with that id")
+        for i in sorted(set(ids) - cited):
+            rep.warn("Citations", f"{rel(path)}: source `{i}` is listed but never cited")
+        for i in sorted({i for i in ids if ids.count(i) > 1}):
+            rep.warn("Citations", f"{rel(path)}: duplicate source id `{i}`")
+
+    # ---- Contract size: the file every session loads
+    core = ROOT / "agents-core.md"
+    if core.is_file():
+        n = len(core.read_text(encoding="utf-8").split())
+        if n > CORE_MAX_WORDS:
+            rep.warn("Contract size", f"agents-core.md: {n} words (limit {CORE_MAX_WORDS}) — move "
+                                      f"detail to agents-core-detail.md or merge a rule")
+
     # ---- Project section template
     for path, (fm, body) in pages.items():
         if fm.get("type") != "project":
@@ -526,7 +551,8 @@ def main():
                             and not (ROOT / link.lstrip("./")).exists()):
                         rep.err("Scripts store",
                                 f"{rel(path)}: links `{link}`, which does not exist on disk")
-        for sub in sorted(p for p in scripts_dir.iterdir() if p.is_dir()):
+        for sub in sorted(p for p in scripts_dir.iterdir()
+                          if p.is_dir() and p.name != "__pycache__"):
             if not (sub / "README.md").is_file():
                 rep.warn("Scripts store", f"scripts/{sub.name}/: no README.md")
             if sub.name not in linked:

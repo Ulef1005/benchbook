@@ -60,9 +60,9 @@ There's no installer, and you don't need one. **Ask your agent:**
 
 It reads that pack's README and does the five steps. If you'd rather do it by hand, they are:
 
-1. **Add a dispatch row** in `agents-core.md` § 3 INGEST → Dispatch, pointing at
+1. **Add a dispatch row** in `agents-core-detail.md` § 3 INGEST → Dispatch, pointing at
    `domains/<name>/agents-domain-<name>.md`
-2. **Add the domain** to the folder list in `agents-core.md` § 4
+2. **Add the domain** to the domain list in `agents-core.md` § 4
 3. **Create the folders** — `wiki/<name>/entities/` and `wiki/<name>/references/`
    (some packs vary; the pack README says)
 4. **Create `wiki/index-<name>.md`** from the pattern in an existing index

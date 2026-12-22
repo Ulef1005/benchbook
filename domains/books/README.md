@@ -16,7 +16,7 @@ next.
 
 ## Install
 
-1. Add a dispatch row in `agents-core.md` § 3 pointing at
+1. Add a dispatch row in `agents-core-detail.md` § 3 pointing at
    `domains/books/agents-domain-books.md`
 2. Add `books` to the domain list in `agents-core.md` § 4
 3. Add `author`, `series`, `candidate` to the `type:` enum in `agents-page-conventions.md`

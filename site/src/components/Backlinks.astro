@@ -22,7 +22,9 @@ const fm: [string, unknown][] = [
     <section>
       <div class="eyebrow">Sources</div>
       <ul>{entry.data.sources.map((s) => (
-        <li><a href={`${base}/wiki/sources/${s.replace(/\.md$/, "").split("/").pop()}/`}>{s}</a></li>
+        <li>{typeof s === "string"
+          ? <a href={`${base}/wiki/sources/${s.replace(/\.md$/, "").split("/").pop()}/`}>{s}</a>
+          : s.url ? <a href={s.url}>{s.id}</a> : s.id}</li>
       ))}</ul>
     </section>
   )}

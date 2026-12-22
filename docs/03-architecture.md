@@ -60,7 +60,7 @@ current, rather than re-derived on every question.
 
 That makes it the one place where the system's own rules have a version history, which turns
 out to matter more than expected. "Why is this rule here?" is answered by the commit that
-introduced it and the mess that prompted it.
+introduced it, the mess that prompted it, and an entry in `agents-core-rationale.md`.
 
 ---
 

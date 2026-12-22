@@ -35,16 +35,16 @@ negotiation with a record, rather than something that drifts silently as the age
 
 ## What's in it
 
-The contract is short by design. Roughly:
+The contract is short by design: about 850 words. Roughly:
 
 ```
 1. Session Start        — read this file; how to greet; what NOT to preload
 2. Hard Rules           — the non-negotiables, numbered
-3. Operations           — INGEST / QUERY / LINT, each as ordered steps
-4. Architecture         — the folder layers and what owns what
-5. Page Conventions     — pointer to the satellite file
-6. Index / Log / Todo   — what goes where, and explicitly what doesn't
-7. Domain Rules         — pointer to the per-domain satellites
+3. Operations           — INGEST / QUERY / LINT, one line each and where the steps are
+4. Architecture         — the folder layers, the installed domains, the placement rule
+5. Page Conventions     — pointer to the templates
+6. Index / Log          — what goes where, and explicitly what doesn't
+7. Domain Rules         — pointer to the per-domain files
 8. Reference            — connection details, standing facts
 ```
 
@@ -81,16 +81,26 @@ single conversation you have.
 benchbook solves this by splitting on **load frequency**:
 
 ```
-agents-core.md              ← always read. Structure, hard rules, dispatch table.
-├── agents-page-conventions.md   ← read before creating or editing any page
-├── agents-lint-checks.md        ← read only when running LINT
-└── agents-domain-<name>.md      ← read only when working in that domain
+agents-core.md                   ← every session. The rules that apply on every turn.
+├── agents-core-detail.md        ← when an operation needs it. Steps, folders, formats.
+├── agents-core-rationale.md     ← before changing a rule. Why each rule is there.
+├── agents-page-conventions.md   ← before creating or editing any page
+├── agents-lint-checks.md        ← only when running LINT
+└── agents-domain-<name>.md      ← only when working in that domain
 ```
 
-The core file doesn't restate what's in the satellites. It says *which* satellite to read and
-*when*. So the always-loaded cost stays roughly constant while the total ruleset grows
-without limit — the per-domain files can be as detailed as they need to be, because nobody
-pays for the cooking rules while working on the homelab.
+The core file doesn't restate what's in the others. It says *which* file to read and *when*. The
+detail file uses the same section numbers, so "§ 6" means the same thing in both. The cost of every
+session stays roughly constant while the total ruleset can grow: nobody pays for the cooking rules
+while working on the homelab.
+
+**The first version of this repo got it wrong.** The core file had satellites for pages, checks and
+domains, and still reached 2,600 words, because every rule arrived with its reason and every
+operation with all its steps. Two things fixed it:
+
+- **Reasons moved out.** "Why" matters when you want to change a rule, not on every turn.
+- **The limit became a check.** `scripts/lint.py` warns when the core file passes 1,200 words, so
+  adding a rule means moving or merging another. "Keep it short" as a sentence did not work.
 
 This is a context-budget technique more than a documentation one, and it generalises well
 beyond wikis. The rule of thumb: **anything read every session belongs in the core file;
@@ -109,12 +119,12 @@ cause. In practice the cycle is:
 1. Something goes wrong or drifts — usually noticed during a lint pass.
 2. The agent reports it and proposes a schema change.
 3. The human accepts, modifies, or rejects it.
-4. The new rule goes in with a dated note explaining what it's fixing.
+4. The new rule goes into `agents-core.md`. Its reason, its date and the wording it replaced go into
+   `agents-core-rationale.md`.
 
-That last step is what makes the file worth re-reading later. A rule like *"`update` is
-deliberately **not** a valid log operation"* is unhelpful on its own and obvious once it
-carries its reason: it was the escape hatch that made the log grow ten times faster than
-intended, and here are the audit numbers.
+Step 4 is what makes the rules worth arguing with later. A rule like *"`update` is not an op"* is
+unhelpful on its own and obvious once you read its reason: it was the escape hatch that made the log
+grow ten times faster than intended, and here are the audit numbers.
 
 See [11 — Keeping It Honest](11-keeping-it-honest.md) for the full set of rules that came out
 of failures, and the data behind them.
@@ -158,7 +168,7 @@ What to keep:
 - Session-start read, and the greeting (it's how you confirm the contract actually loaded)
 - The hard-rules section, especially the restraint rules — ask before creating, never
   silently overwrite, no deletion without asking
-- The satellite split
+- The split by load frequency
 - The operations as ordered, named steps
 
 What to replace:

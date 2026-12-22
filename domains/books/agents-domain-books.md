@@ -89,7 +89,7 @@ wiki — half the wiki, carrying almost no information that the table row doesn'
 The domain index is **split by page type**: a small `wiki/index-books.md` master pointing at
 `index-books-authors.md`, `index-books-series.md`, and `index-books-candidates.md`.
 
-This deviates from the one-index-per-domain shape in `agents-core.md § 6`. It happened because
+This deviates from the one-index-per-domain shape in `agents-core-detail.md § 6`. It happened because
 a single file reached 357 lines and grew ~12 per ingest, and because a query almost never needs
 all three catalogues at once.
 

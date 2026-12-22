@@ -18,6 +18,20 @@ approval, and it's covered in [12 — Case Studies](12-case-studies.md).
 
 ---
 
+## Does it deserve a page at all?
+
+Before the type comes a cheaper question. An agent that may propose pages will propose many, and
+"shall I create this?" is easy to answer with yes. So the ask is made against a short test: a thing
+you own, a tool you keep meeting, a decision with its reasons, or a comparison of four things
+usually deserves a page. A folder tree in prose, a progress log, or a page whose only claim is that
+something exists does not.
+
+One rule does most of the work: **if the useful part fits an existing page, put it there.** The
+full list is in [agents-page-conventions.md](../agents-page-conventions.md), under Page Notability
+Test.
+
+---
+
 ## The entity-first principle
 
 The most important convention here is which type you reach for by default.
@@ -41,6 +55,10 @@ mentions it; a reference page is a snapshot that starts going stale the moment i
 
 The live wiki has 268 entities against 59 references, and the references are being converted
 to entities lazily — whenever one is next touched, rather than in a big migration.
+
+**When a reference page is worth it, it can cite claim by claim.** Give its sources an `id`, write
+`[@id]` next to the number, and LINT warns about a citation with no source or a source nobody
+cites. It is optional, and it proves that a claim is attributed, not that it is true.
 
 ---
 
