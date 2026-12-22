@@ -39,7 +39,7 @@ belonged somewhere more specific.
 | The change | Where it actually belongs | Why not the log |
 |---|---|---|
 | Project progress, decisions, build narrative | that project's own `## Log` section | you'd look for it on the project page, not by date |
-| Infrastructure or entity state change | that entity's `## Change History` | the entity page is the single source for its own state |
+| Infrastructure or entity state change | that entity's history page | the entity page holds what is true now, its history page how it got there |
 
 The heuristic that fell out: **if an event seems to need a long log entry, that's the signal
 it belongs on a page instead** — with at most a one-line pointer from the log.

@@ -18,6 +18,9 @@ form is in `agents-core-detail.md` (same section numbers), the reasons in
 1. Read this file.
 2. Greet the owner and confirm the contract loaded.
 
+3. List the files in `wiki/handoffs/`, if any, and name each with its date. Read one only when the
+   owner picks that work.
+
 **Don't preload** the indexes or the other `agents-*.md` files. The operation that needs one reads it.
 
 ---
@@ -94,7 +97,8 @@ There is no todo file and no general activity log. Each thing has one home:
 | What | Where |
 |---|---|
 | Project progress and decisions | that project's `## Log` |
-| Entity state changes | that entity's `## Change History` |
+| Where the last session stopped | `wiki/handoffs/<slug>-handoff.md`, overwritten at each close |
+| Entity state changes | that entity's history page, `history/<slug>-history.md` |
 | Open work | the page it belongs to; on a project, `## Open Questions` |
 | Contradictions needing a human decision | `wiki/log/review.md` |
 

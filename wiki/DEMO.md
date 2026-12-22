@@ -33,7 +33,9 @@ index entries together, which is the bit that's tedious by hand.
 | `knowledge/entities/esphome.md` | A general **tool** entity — a thing that exists in the world |
 | `knowledge/entities/esp32-c6.md` | A general **product** entity, with a `## Relations` table using the controlled predicate vocabulary |
 | `knowledge/references/low-power-esp32-boards.md` | A **reference** page — and why the 4+ rule exists, plus the cost: it's a snapshot while entities accumulate |
-| `home/entities/hallway-display.md` | An **owned instance** with `change_history: true` — `## Current State` overwritten in place, `## Change History` append-only |
+| `home/entities/hallway-display.md` | An **owned instance** with `change_history: true` — `## Current State` is overwritten in place |
+| `home/entities/history/hallway-display-history.md` | Its **history page** — dated, newest first, one link away from the live page |
+| `handoffs/office-air-quality-sensor-handoff.md` | A **handoff**: where the last session stopped, what it ruled out, what to do first |
 | `home/references/battery-build-checklist.md` | A `guide`-shaped reference; the two items learned the expensive way are marked as such |
 | `projects/completed/hallway-display-build.md` | A finished project: options table with rejected alternatives, and the fork to a living entity page |
 | `projects/office-air-quality-sensor.md` | A `planned` project with a **gated** plan stub — the rule that stops an agent building eleven files before you've decided anything |

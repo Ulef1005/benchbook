@@ -40,7 +40,7 @@ ls wiki/home/entities/ | grep -i <service>
 ```
 
 If the service already has an entity page, this is a re-deploy or an upgrade — read that page
-first. Its `## Change History` may already record why the last attempt went the way it did.
+first. Its history page may already record why the last attempt went the way it did.
 
 ---
 
@@ -143,7 +143,8 @@ It carries:
   check. **Overwritten in place** when things change
 - `## Installation`, `## Configuration`, `## Operations` — see the software entity template in
   `domains/home/agents-domain-home.md`
-- `## Change History` at the bottom — append-only, newest first
+- `## Change History` at the bottom — one link to `history/<service>-history.md`, which holds the
+  dated entries, append-only, newest first
 
 **Check for existing coverage first.** A roster page may already track this; note that in the
 project's `## Log` instead of creating a duplicate.

@@ -73,6 +73,23 @@ is open, and which is a third wrong, actively misleads** — it is worse than no
 trust it. Pointer-only fixed the drift and left the rot. Both versions were a second index over
 work that already had a home.
 
+## Handoffs — why a file that is thrown away
+
+A project's `## Log` says what happened. It does not say what the next step is, what was tried and
+ruled out this afternoon, or which file is half done. Without that, a new session proposes the dead
+end the last one already walked into.
+
+It is overwritten on purpose. A handoff that is kept turns into a second log, and a second place for
+open work rots the way the todo list did (see above). Two rules keep it from becoming one: it holds
+nothing that is not also on a page, and it has an expiry date.
+
+## History pages — why not a section
+
+`## Change History` used to sit at the bottom of the entity page. It worked until the page had
+thirty entries: every question about *now* paid for reading all of *then*, and an agent answering
+"which version runs?" could quote an old line. Now the live page holds only what is true, and the
+history is one link away, read when the question is *why* or *since when*.
+
 ## Page Notability Test — why it was added
 
 The wiki had page types and an approval gate, but nothing the gate could be applied *against*: the

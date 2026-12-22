@@ -28,7 +28,7 @@ const wiki = defineCollection({
   loader: glob({ pattern: ["**/*.md", "!DEMO.md"], base: "../wiki" }),
   schema: z.object({
     title: z.string(),
-    type: z.enum(["source", "entity", "reference", "project", "overview", "person"]),
+    type: z.enum(["source", "entity", "reference", "project", "overview", "person", "history", "handoff"]),
     created: z.coerce.date(),
     domain: z.string().nullable().default(null),
     subdomain: z.string().nullable().default(null),
@@ -41,6 +41,7 @@ const wiki = defineCollection({
     repo_url: z.string().url().optional(),
     channel: z.string().optional(),
     change_history: z.boolean().optional(),
+    written: z.coerce.date().optional(),
   }),
 });
 

@@ -1,6 +1,6 @@
 ---
 name: wiki-session-close
-description: "Close the current wiki work session: verify what changed, log new pages, run verification gates, commit and push. Use when the user says 'close the session', \"we're done\", 'wrap up', \"that's all for today\", 'end session', or signals they're finished. Run this at the end of any session that produced changes."
+description: "Close the current wiki work session: write the handoff, verify what changed, log new pages, run verification gates, commit and push. Use when the user says 'close the session', \"we're done\", 'wrap up', \"that's all for today\", 'end session', or signals they're finished. Run this at the end of any session that produced changes."
 maturity: tested
 license: MIT
 metadata:
@@ -42,7 +42,7 @@ For anything created this session, check `created:` is today's date. Fix if not.
 ## Step 3 — Log new pages only
 
 Append to `wiki/log/log.md` for **newly created pages only**. Skip updates entirely — project
-progress belongs in that project's `## Log`, entity state in that entity's `## Change History`.
+progress belongs in that project's `## Log`, entity state on that entity's history page.
 
 ```
 ## [YYYY-MM-DD] <op> | <Subject>
@@ -62,6 +62,22 @@ If an entry wants to be longer than three lines, that's the signal it belongs on
 at most a one-line pointer here.
 
 Skip this step entirely if no new pages were created.
+
+---
+
+## Step 3b — Write the handoff
+
+If work is left open, overwrite `wiki/handoffs/<slug>-handoff.md` (`<slug>` is the project page, or
+`wiki` for general work; template in `agents-page-conventions.md § Handoff Conventions`):
+
+1. Read the existing file first. An open thread that is still open is carried over; one that is
+   closed is dropped, after its outcome is on the project page.
+2. **Ruled out** gets every dead end of this session with its evidence. This is the part nobody can
+   reconstruct later.
+3. The first item in `## Next Steps` can be started without asking anything.
+4. Set `written:` to today.
+
+Nothing left open: don't write one. If an old handoff for this work exists, ask whether to delete it.
 
 ---
 
@@ -129,6 +145,6 @@ Run automatically once Step 5 is green. No confirmation needed.
 
 ## Step 7 — Report
 
-State plainly: what was created, what was updated, what the lint found, what you fixed in the
+State plainly: where the handoff is, what was created, what was updated, what the lint found, what you fixed in the
 gate, and anything left open. If tests or checks failed, say so with the output — don't round
 up to "done".

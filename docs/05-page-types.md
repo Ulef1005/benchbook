@@ -144,10 +144,11 @@ sections via `change_history: true`:
 
 - `## Current State`, near the top, **overwritten in place**. Versions, config, what's
   deployed right now.
-- `## Change History`, at the bottom, **append-only, newest first**. What changed and when.
+- `history/<slug>-history.md`, a page of its own next to it, **append-only, newest first**. What
+  changed, when and why. The live page links to it and holds none of it.
 
-That split is the useful bit. "What is true now" and "how it got that way" are different
-questions asked at different times, and a page that interleaves them answers neither quickly.
+The two used to be sections of one page. Once a page had thirty entries, every question about *now*
+paid for reading all of *then*, and an agent could quote an old line as current.
 
 Note the deliberate inconsistency: change history is newest-*first*, while the global log is
 newest-*last*. The page section is read top-down for "what changed recently"; the log is read

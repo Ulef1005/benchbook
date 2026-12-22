@@ -99,6 +99,75 @@ class LintTest(unittest.TestCase):
             self.reference(sources, body)
             self.assertNotIn("Citations", self.run_lint()[1])
 
+    # history pages and handoffs
+    HIST = ("[Lamp](../lamp.md)\n\n## Change History\n\n- 2026-02-02 — new bulb\n"
+            "- 2026-01-02 — bought\n")
+    LIVE = (LONG + "\n\n## Current State\n\nx\n\n## Change History\n\n"
+            "[Lamp — history](history/lamp-history.md)\n")
+
+    def history(self, live=None, hist=None, path="wiki/home/entities/history/lamp-history.md"):
+        self.lamp(live or self.LIVE, change_history="true")
+        fm = {k: v for k, v in ENTITY.items() if k != "status"}
+        self.write(path, page({**fm, "type": "history"}, hist or self.HIST))
+
+    def test_good_history_is_clean(self):
+        self.history()
+        self.test_good_wiki_is_clean()
+
+    def test_history_strikethrough(self):
+        self.history(live=self.LIVE.replace("x\n", "~~old~~ x\n"))
+        self.assertError("strikethrough on a live page")
+
+    def test_history_missing(self):
+        self.lamp(self.LIVE.replace("[Lamp — history](history/lamp-history.md)", "none"),
+                  change_history="true")
+        self.assertWarning("no history page at")
+        self.assertWarning("must link to history/lamp-history.md")
+
+    def test_history_inline_entries(self):
+        self.history(live=self.LIVE + "- 2026-02-02 — new bulb\n")
+        self.assertWarning("dated entries belong on the history page")
+
+    def test_history_without_live_page(self):
+        self.history(path="wiki/home/entities/history/ghost-history.md")
+        self.assertError("its live page wiki/home/entities/ghost.md does not exist")
+
+    def test_history_in_wrong_folder(self):
+        self.history(path="wiki/home/entities/lamp-history.md")
+        self.assertError("a history page is named")
+
+    def test_history_order_and_backlink(self):
+        self.history(hist="## Change History\n\n- 2026-01-02 — a\n- 2026-02-02 — b\n")
+        self.assertWarning("not newest first")
+        self.assertWarning("no link back")
+
+    HANDOFF = "".join(f"{s}\n\nx\n\n" for s in lint.HANDOFF_SECTIONS)
+
+    def handoff(self, body=None, path="wiki/handoffs/lamp-handoff.md", **changes):
+        fm = {k: v for k, v in ENTITY.items() if k != "status"}
+        fm.update({"type": "handoff", "domain": "null", "written": lint.date.today(), **changes})
+        self.write(path, page(fm, body or self.HANDOFF))
+
+    def test_good_handoff_is_clean(self):
+        self.handoff()
+        self.test_good_wiki_is_clean()
+
+    def test_handoff_place_and_name(self):
+        self.handoff(path="wiki/handoffs/lamp.md")
+        self.assertError("a handoff has `type: handoff`")
+
+    def test_handoff_dates(self):
+        self.handoff(written="soon")
+        self.assertError("`written:` is missing")
+        self.handoff(written=lint.date.today() + lint.timedelta(days=2))
+        self.assertError("is in the future")
+        self.handoff(written=lint.date.today() - lint.timedelta(days=15))
+        self.assertWarning("older than 14 days")
+
+    def test_handoff_sections(self):
+        self.handoff(body="## Summary\n\nx\n")
+        self.assertWarning("missing `## Next Steps`")
+
     def test_contract_too_long(self):
         self.write("agents-core.md", "word " * lint.CORE_MAX_WORDS)
         self.assertNotIn("Contract size", self.run_lint()[1])

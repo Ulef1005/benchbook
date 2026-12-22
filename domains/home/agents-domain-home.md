@@ -86,8 +86,8 @@ relevant:
 | `## Troubleshooting` | Solved issues — root cause plus fix; link to source pages for detail |
 | `## Open Issues` | Current unresolved issues |
 
-Plus the two sections that come with `change_history: true` — `## Current State` near the top
-(overwritten in place) and `## Change History` at the bottom (append-only, newest first). See
+Plus what comes with `change_history: true` — `## Current State` near the top (overwritten in place)
+and a history page, `history/<slug>-history.md` (append-only, newest first). See
 `agents-page-conventions.md § Change History Conventions`.
 
 **Never paste a working config containing real credentials.** Environment variables, secret
