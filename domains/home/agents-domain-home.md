@@ -1,7 +1,7 @@
 # benchbook — Domain Rules: Home
 
 > Loaded during INGEST for the home domain. Read alongside `agents-core.md`.
-> The shared source-style dispatch flow is in `agents-core.md § 7 Domain Rules`.
+> The shared source-style dispatch flow is in `agents-core-detail.md § 7 Domain Rules`.
 
 ---
 

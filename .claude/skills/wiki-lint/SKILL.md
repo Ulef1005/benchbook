@@ -12,7 +12,7 @@ metadata:
 
 ## Purpose
 
-Thin orchestrator for the LINT operation in `agents-core.md § 3`. Runs the deterministic
+Thin orchestrator for the LINT operation in `agents-core-detail.md § 3`. Runs the deterministic
 checker for mechanical checks, adds the judgement checks, writes a report, and handles the two
 write operations with explicit opt-in.
 

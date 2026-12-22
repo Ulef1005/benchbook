@@ -12,7 +12,7 @@ metadata:
 
 ## Purpose
 
-Thin orchestrator for the INGEST operation defined in `agents-core.md § 3`. Adds trigger
+Thin orchestrator for the INGEST operation defined in `agents-core-detail.md § 3`. Adds trigger
 phrases and progressive disclosure. **Does not duplicate domain logic** — dispatch is delegated
 to `domains/<name>/agents-domain-<name>.md`.
 
@@ -57,7 +57,7 @@ mistake traces back to a wrong call here.
 Default proposal for general or cross-cutting material is `knowledge`. For something the user
 owns and operates, propose `home`.
 
-Only installed domains are valid — see the dispatch table in `agents-core.md § 3`. If the
+Only installed domains are valid — see the dispatch table in `agents-core-detail.md § 3`. If the
 material clearly belongs to an uninstalled pack, say so and offer to install it.
 
 ---
@@ -128,7 +128,9 @@ recorded yet.
 
 Run the ordered steps from the domain rules file. Universally:
 
-- **Propose entity pages; don't create them.** Get approval for each.
+- **Propose entity pages; don't create them.** Test each one against the Page Notability Test
+  (`agents-page-conventions.md`) first, name the existing page it could go into instead, and get
+  approval for each.
 - **Apply the Entity Placement Rule** per entity — humans to `people/`, owned instances to
   `home/entities/` (or a better-fitting domain), general things to `knowledge/entities/`.
 - **Two-way link** — the entity's `sources:` frontmatter gets the source slug; the source body

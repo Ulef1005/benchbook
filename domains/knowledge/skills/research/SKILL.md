@@ -89,7 +89,7 @@ option lost.
 
 ## Step 5 — If filing, hand off to INGEST
 
-Follow `agents-core.md § 3 INGEST` — domain is almost always `knowledge`:
+Follow `agents-core-detail.md § 3 INGEST` — domain is almost always `knowledge`:
 
 - Source page at `wiki/sources/<slug>.md` — `## Summary` → `## Key Takeaways` → `## Sources`
 - `source_url:` is the primary source; list the rest under `## Sources`

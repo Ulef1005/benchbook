@@ -35,7 +35,8 @@ const wiki = defineCollection({
     publish: z.boolean().default(false),
     status: z.string().optional(),
     tags: z.array(z.string()).default([]),
-    sources: z.array(z.string()).default([]),
+    // A plain slug, or on a reference page an entry its claims cite as [@id].
+    sources: z.array(z.union([z.string(), z.object({ id: z.string(), url: z.string().url().optional() }).passthrough()])).default([]),
     source_url: z.string().url().optional(),
     repo_url: z.string().url().optional(),
     channel: z.string().optional(),

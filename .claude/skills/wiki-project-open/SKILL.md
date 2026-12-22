@@ -130,4 +130,4 @@ exists before moving it to `completed/` — or note in the `## Log` which existi
 If status changed or the summary shifted, update the entry in `wiki/index-projects.md`.
 
 Project progress goes in the project's own `## Log` — **not** in `wiki/log/log.md`. That's the
-`update`-op rule; see `agents-core.md § 6`.
+`update`-op rule; see `agents-core-detail.md § 6`.

@@ -39,8 +39,26 @@ function toRoute(abs) {
   return null;
 }
 
+/** `[@id]` on a reference page links to the `url` of the frontmatter source with that id. */
+function linkCitations(tree, sources) {
+  const urls = new Map((Array.isArray(sources) ? sources : []).filter((s) => s?.id && s?.url).map((s) => [s.id, s.url]));
+  if (!urls.size) return;
+  visit(tree, "text", (node, index, parent) => {
+    const parts = node.value.split(/\[@([\w.-]+)\]/);
+    if (parts.length === 1) return;
+    const nodes = parts.flatMap((part, i) => {
+      if (i % 2 === 0) return part ? [{ type: "text", value: part }] : [];
+      const label = { type: "text", value: `[${part}]` };
+      return urls.has(part) ? [{ type: "link", url: urls.get(part), children: [label] }] : [label];
+    });
+    parent.children.splice(index, 1, ...nodes);
+    return index + nodes.length;
+  });
+}
+
 export default function remarkWikiLinks() {
   return (tree, file) => {
+    linkCitations(tree, file.data?.astro?.frontmatter?.sources);
     const dir = path.dirname(file.history?.[0] ?? file.path ?? ".");
     visit(tree, "link", (node) => {
       const url = node.url;

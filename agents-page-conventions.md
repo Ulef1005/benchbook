@@ -54,6 +54,34 @@ this is shareable."*
 
 New tag values are added deliberately — propose in `agents-core.md`, don't coin ad-hoc.
 
+**Naming a new tag.** Outside the shape tags above, tags are free, so ask one question first: *what
+should an agent read together?* A good tag names a stable neighbourhood: `esphome`, `backup`,
+`sourdough`. A bad one describes how the page was filed: `misc`, `notes`, `research`, a date, a
+filename. Those never assemble a set of pages anyone wants at once. This applies to new tags;
+existing ones stand.
+
+## Page Notability Test
+
+Hard Rule 9 says *ask before creating a page*. This is what the ask is made against. It is a
+judgement aid, not a LINT check.
+
+**Usually deserves a page:** a thing you own or run · a product or tool you meet again · a concept
+several pages lean on · a decision with its reasons · a comparison of four or more things · an
+incident and what it taught.
+
+**Does not deserve a page:**
+
+- a summary of one file, or a folder tree written out as prose
+- a raw transcript (it belongs in a source page's `## Content`)
+- generic product or API docs copied from elsewhere
+- a task progress log (it belongs in the project's `## Log`)
+- a one-off fact that a nearby page already makes obvious
+- a dated note with nothing synthesised from it
+- **a page whose only claim is that something exists**
+
+**The rule that does most of the work:** *if the useful part of an input fits an existing page, put
+it there instead of creating a new one.*
+
 ## Required vs Optional Fields
 
 LINT flags any required field that is missing or empty.
@@ -156,6 +184,25 @@ Reference pages are the **exception**, not the default. The entity-first model i
 
 Entities compose across every source that mentions them; a reference page is a snapshot that
 starts going stale the moment it's written.
+
+### Claim-level citations (opt-in)
+
+A reference page carries numbers people act on. It can tie each one to its source: give `sources:`
+entries with an `id`, and cite the `id` at the claim.
+
+```yaml
+sources:
+  - id: maker-spec
+    url: https://example.com/datasheet
+```
+
+```markdown
+Board A draws 7 µA asleep [@maker-spec].
+```
+
+LINT then checks three things: a citation with no matching source, a source nobody cites, and a
+duplicate `id`. It checks that a claim is *attributed*, not that the source really says it. The
+plain list (`sources: ["source-page-slug"]`) stays valid everywhere, and nothing needs converting.
 
 ## Project Page Conventions
 

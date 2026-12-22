@@ -38,7 +38,7 @@ export async function backlinkMap() {
     map.set(slug, list);
   };
   for (const page of pages) {
-    for (const s of page.data.sources) add(s.replace(/\.md$/, "").split("/").pop()!, page);
+    for (const s of page.data.sources) if (typeof s === "string") add(s.replace(/\.md$/, "").split("/").pop()!, page);
     for (const m of page.body?.matchAll(/\]\(([^)]+?\.md)(?:#[^)]*)?\)/g) ?? []) {
       const slug = m[1].split("/").pop()!.replace(/\.md$/, "");
       if (bySlug.has(slug) && slug !== place(page.id).slug) add(slug, page);
