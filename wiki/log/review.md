@@ -35,8 +35,8 @@ disagree, and the `## Hard- and Software` one is the stale copy.
 **Options:** (a) update the Selected line to NDIR, (b) reopen the question if the decision is
 not in fact settled.
 
-*Planted deliberately as a validation test of the contradiction check — it is a real
-contradiction, just an intentional one. Left here as the worked example of what this file holds.*
+*Left here on purpose as the worked example of what this file holds. Ask your agent to "run the
+lint": it brings this entry up first and asks you to decide.*
 
 ## Resolved
 

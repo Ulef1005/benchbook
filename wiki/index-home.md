@@ -22,7 +22,8 @@ instance of it lives here, and the two link to each other.
 
 ### Entities
 
-- [Hallway Display](home/entities/hallway-display.md) — battery e-ink panel by the front door; firmware **pinned** after an upgrade raised sleep current 30× *(demo)*
+- [Hallway Display](home/entities/hallway-display.md) — battery e-ink panel by the front door; firmware **pinned** after an upgrade kept the board awake *(demo)*
+- [Dishwasher](home/entities/dishwasher.md) — model number, repairs so far, and the price limit for the next one *(demo)*
 
 ### References
 

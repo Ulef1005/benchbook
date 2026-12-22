@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for lint.py: each check fires on a page that breaks its rule, and stays quiet on a good one.
+"""Tests for lint.py and relations.py: each check fires on a page that breaks its rule, and stays quiet on a good one.
 
     python3 scripts/test_lint.py
 
@@ -7,7 +7,9 @@ Standard library only, like lint.py itself. Every test builds a tiny wiki in a t
 """
 import contextlib
 import io
+import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -16,6 +18,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lint  # noqa: E402
+import relations  # noqa: E402
 
 ENTITY = {"title": "Lamp", "type": "entity", "created": "2026-01-02", "domain": "home",
           "publish": "false", "status": "owned", "tags": "[light]", "sources": "[]"}
@@ -304,6 +307,55 @@ class LintTest(unittest.TestCase):
     def test_history_does_not_count_as_length(self):
         self.lamp(LONG + "\n## Change History\n\n" + "word " * 3100)
         self.assertNotIn("consider splitting", self.run_lint()[1])
+
+
+
+class RelationsTest(unittest.TestCase):
+    """A page names itself by its title, without a link. The lookup must still find those edges."""
+
+    def test_a_page_named_by_its_title_is_that_page(self):
+        root = Path(tempfile.mkdtemp(prefix="rel-")).resolve()
+        self.addCleanup(shutil.rmtree, root)
+        head = "## Relations\n\n| Subject | Predicate | Object |\n|---|---|---|\n"
+        (root / "big-lamp.md").write_text(
+            page({**ENTITY, "title": '"Big Lamp"'}, head + "| Big Lamp | uses | [Bulb](bulb.md) |\n"
+                 "| Big Lamp | is_a | lamp |\n"), encoding="utf-8")
+        (root / "bulb.md").write_text(page({**ENTITY, "title": "Bulb"}), encoding="utf-8")
+        with mock.patch.multiple(relations, WIKI=str(root), ROOT=str(root)):
+            edges = relations.load_edges()
+        self.assertEqual(2, len(relations.neighbourhood(edges, "big-lamp", 1)[1]))
+        (_, edge), = relations.neighbourhood(edges, "bulb", 1)[1]
+        self.assertEqual(("big-lamp", True), (edge["subject"], edge["subject_is_page"]))
+        self.assertEqual([False], [e["object_is_page"] for e in edges if e["object"] == "lamp"])
+
+
+
+class PrivateNamesTest(unittest.TestCase):
+    """The maintainer's list must be there on his computer. A newcomer has none and can still commit."""
+
+    def run_check(self, home, **env):
+        base = {k: v for k, v in os.environ.items()
+                if k not in ("GITHUB_ACTIONS", "BENCHBOOK_PRIVATE_PATTERNS_FILE")}
+        script = Path(__file__).resolve().parent / "check_private_names.py"
+        return subprocess.run([sys.executable, str(script), "--staged"], capture_output=True, text=True,
+                              env={**base, "HOME": str(home), **env})
+
+    def setUp(self):
+        self.home = Path(tempfile.mkdtemp(prefix="home-"))
+        self.addCleanup(shutil.rmtree, self.home)
+
+    def test_a_newcomer_without_a_list_can_commit(self):
+        done = self.run_check(self.home)
+        self.assertEqual(0, done.returncode, done.stderr)
+        self.assertIn("not checked", done.stdout)
+
+    def test_the_maintainer_without_the_list_is_blocked(self):
+        (self.home / "Workspace" / "ai-wiki").mkdir(parents=True)
+        self.assertEqual(1, self.run_check(self.home).returncode)
+
+    def test_a_named_list_that_is_missing_blocks(self):
+        done = self.run_check(self.home, BENCHBOOK_PRIVATE_PATTERNS_FILE=str(self.home / "none.txt"))
+        self.assertEqual(1, done.returncode)
 
 
 if __name__ == "__main__":

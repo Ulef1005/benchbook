@@ -6,49 +6,73 @@ domain: knowledge
 subdomain: null
 publish: true
 tags: [comparison, demo]
-sources: ["esphome-eink-dashboard-walkthrough"]
+sources:
+  - id: walkthrough
+    page: esphome-eink-dashboard-walkthrough
+  - id: c3-datasheet
+    url: https://documentation.espressif.com/esp32-c3_datasheet_en.pdf
+  - id: c6-datasheet
+    url: https://documentation.espressif.com/esp32-c6_datasheet_en.pdf
+  - id: s3-datasheet
+    url: https://documentation.espressif.com/esp32-s3_datasheet_en.pdf
+  - id: esp32-datasheet
+    url: https://documentation.espressif.com/esp32_datasheet_en.pdf
 ---
 
 # Low-Power ESP32 Boards Compared
 
 ## Summary
 
-Four ESP32 variants compared on the one axis that decides battery life: deep-sleep current.
-Written while choosing a board for
+Four ESP32 chips compared on deep-sleep current, because a build walkthrough picks one of them for
+that number. The datasheets say the number barely differs. Written while choosing a board for
 [hallway-display-build](../../projects/completed/hallway-display-build.md).
 
 > **Why this is a reference page and not four entity pages.** The rule is 4+ entities ranked or
 > compared, with human approval — see `agents-page-conventions.md`. At 1–3 you'd write entity
-> pages and cross-link them with `## Compared To`. Four crosses the line where a single table
-> genuinely reads better than four pages.
+> pages and cross-link them with `## Compared To`.
 >
-> Note the cost: this page is a **snapshot**. It starts going stale immediately, whereas entity
-> pages accumulate. Prefer entities when you can.
+> The cost: this page is a **snapshot** and starts going stale at once, while entity pages
+> accumulate. Prefer entities when you can.
 
 ## Comparison
 
-| Board | Deep sleep | Active | Thread | Notes |
-|---|---|---|---|---|
-| **ESP32-C6** | ~7 µA | ~80 mA | native | Best sleep current; the pick for battery builds |
-| ESP32-C3 | ~43 µA | ~85 mA | no | ~6× the sleep draw — misses a 3-month target |
-| ESP32-S3 | ~35 µA | ~110 mA | no | More RAM and USB-OTG; worth it for displays and audio |
-| ESP32 (original) | ~150 µA | ~120 mA | no | Fine on mains, unusable on a battery |
+| Chip | Deep sleep, timer and RTC memory on | Thread radio | SRAM |
+|---|---|---|---|
+| ESP32-C3 | 5 µA [@c3-datasheet] | no | 400 KB |
+| **ESP32-C6** | 7 µA [@c6-datasheet] | yes | 512 KB |
+| ESP32-S3 | 7 µA [@s3-datasheet] | no | 512 KB |
+| ESP32 (original) | 10 µA [@esp32-datasheet] | no | 520 KB |
 
-Figures are datasheet-order-of-magnitude, not measured. **Measure your own** — the
-[hallway-display](../../home/entities/hallway-display.md) build came in at 41 µA against a
-~7 µA datasheet figure, because the panel and regulator draw too.
+Typical values for the bare chip, from the tables of current consumption in low-power modes
+(for the original ESP32, by power mode). Read on 2026-12-22 in datasheet versions 2.5 (C3),
+1.6 (C6), 2.2 (S3) and 5.3 (ESP32).
+
+## Where the sources disagree
+
+The walkthrough picks the C6 over the C3 "mostly for the deep sleep number" [@walkthrough]. The
+datasheets put the C3 slightly lower. **The datasheets win here:** they state the value and its
+conditions, the walkthrough gives neither. Its advice to measure the finished board still holds.
+
+A finished board draws more than its chip. The
+[hallway-display](../../home/entities/hallway-display.md) measured 41 µA with a 7 µA chip, because
+the panel and the regulator draw too.
 
 ## Recommendation
 
-- **Battery, wakes periodically** → C6. Sleep current dominates everything else.
-- **Mains powered** → the sleep advantage is irrelevant; pick on RAM and peripherals.
-- **Display or audio work** → S3, and accept the power cost.
+- **Battery, wakes periodically** → any of the four. Spend the effort on the wake interval.
+- **Might move to Thread later** → C6, the only one here with the radio.
+- **Display with a lot of graphics, or audio** → S3, which can take extra PSRAM.
 
 ## Compared To
 
-Individual entity pages exist for [ESP32-C6](../entities/esp32-c6.md). The others don't have
-pages yet — they'd be created if a build actually used one.
+Only the [ESP32-C6](../entities/esp32-c6.md) has a page of its own. The others get one when a build
+uses them.
 
 ## Sources
 
 - [ESPHome E-Ink Dashboard Walkthrough](../../sources/esphome-eink-dashboard-walkthrough.md)
+- Espressif's datasheets for the
+  [ESP32-C3](https://documentation.espressif.com/esp32-c3_datasheet_en.pdf),
+  [ESP32-C6](https://documentation.espressif.com/esp32-c6_datasheet_en.pdf),
+  [ESP32-S3](https://documentation.espressif.com/esp32-s3_datasheet_en.pdf) and
+  [ESP32](https://documentation.espressif.com/esp32_datasheet_en.pdf)

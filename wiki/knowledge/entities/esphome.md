@@ -27,7 +27,6 @@ mounted on a wall stays updatable.
 | ESPHome | `runs_on` | [ESP32-C6](esp32-c6.md) |
 | ESPHome | `enables` | OTA firmware updates |
 | ESPHome | `uses` | [mDNS](mdns.md) |
-| [hallway-display](../../home/entities/hallway-display.md) | `uses` | ESPHome |
 
 ## Key Facts
 
@@ -41,7 +40,8 @@ Good for anything sensor-shaped where you'd otherwise write firmware by hand, an
 good when the device is somewhere physically inconvenient — OTA is the feature that matters.
 
 **Gotcha worth knowing before you build:** certain display drivers keep the board awake, which
-silently destroys the power budget on a battery build. Symptoms look like a battery problem;
+silently destroys the power budget on a battery build. It happened to the
+[hallway display](../../home/entities/hallway-display.md). Symptoms look like a battery problem;
 the logs look fine. Verify sleep current with a meter rather than trusting the configuration.
 
 ## Compared To

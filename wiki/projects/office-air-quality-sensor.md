@@ -67,7 +67,7 @@ plan approval gate — see [09 — Projects](../../docs/09-projects.md).
 
 ## Open Questions
 
-- [x] **NDIR or eCO₂?** → **NDIR** (validation-test decision, 2026-08-29) — an estimate that
+- [x] **NDIR or eCO₂?** → **NDIR** (2026-08-29) — an estimate that
       misreads on cleaning products fails the one job this sensor has; the ~€23 premium over
       eCO₂ buys a reading worth trusting.
 - [ ] Mains or battery? Mains is easy here, which removes the constraint that shaped the
@@ -76,12 +76,10 @@ plan approval gate — see [09 — Projects](../../docs/09-projects.md).
 
 ## Log
 
-### [2026-08-29] Sensor choice closed — NDIR (validation test)
+### [2026-08-29] Sensor choice closed — NDIR
 
-Closed as part of an end-to-end workflow validation pass — not a real decision, safe to
-revert. Demonstrates the wiki-project-open "close an open question" action: `[ ]` → `[x]`,
-decision recorded inline, `## Hard- and Software` still says "Selected: TBD" and was
-deliberately left unsynced to check whether LINT's contradiction-detection catches it.
+The cheap sensor estimates CO₂ from other gases, and a cleaning spray sends it up. A reading nobody
+trusts won't open a window. Not bought yet: the plan is still gated.
 
 ### [2026-08-28] Project created, plan gated
 

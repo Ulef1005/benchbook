@@ -19,25 +19,28 @@ shifted** — which is rarely.
 Cross-cutting observations that don't belong to a single domain. The connections between
 things you've filed, rather than the things themselves.
 
-- **Sleep current is the whole design constraint on battery builds.** It decided the board
-  (C6 over C3), the wake interval, and — after a firmware upgrade raised it 30× — a version
-  pin. Notably it is invisible in logs; only a meter and the battery curve show it. *(demo)*
+- **How often a device wakes decides its battery life, not which chip it has.** Going from 5 to 15
+  minutes tripled it. The one thing that beats the interval is a board that never sleeps, and no
+  log shows that; only a meter and the battery curve do. *(demo)*
+- **Set the limit before the next failure.** The dishwasher's repair page and the hallway display's
+  version pin both hold a decision made calmly, for a moment that won't be. *(demo)*
 
 ## By Domain
 
 ### Knowledge
 
-One walkthrough ingested, producing two entities: [ESPHome](knowledge/entities/esphome.md) and
-[ESP32-C6](knowledge/entities/esp32-c6.md). Both are things that exist in the world — the
-specific device built from them lives in `home`. *(demo)*
+Two sources ingested, producing three entities: [ESPHome](knowledge/entities/esphome.md),
+[ESP32-C6](knowledge/entities/esp32-c6.md) and [mDNS](knowledge/entities/mdns.md). All are things
+that exist in the world — the specific device built from them lives in `home`. *(demo)*
 
 ### Home
 
-One owned device: [Hallway Display](home/entities/hallway-display.md), running and pinned to a
-known-good firmware version. *(demo)*
+Two things owned: the [Hallway Display](home/entities/hallway-display.md), pinned to a known-good
+firmware version, and a [Dishwasher](home/entities/dishwasher.md) with a new drain pump. *(demo)*
 
 ### Projects
 
-One completed ([hallway-display-build](projects/completed/hallway-display-build.md)) and one
-planned with its plan still gated
-([office-air-quality-sensor](projects/office-air-quality-sensor.md)). *(demo)*
+Two completed ([hallway-display-build](projects/completed/hallway-display-build.md),
+[dishwasher-repair](projects/completed/dishwasher-repair.md)), one abandoned
+([kitchen-tablet-dashboard](projects/abandoned/kitchen-tablet-dashboard.md)) and one planned with
+its plan still gated ([office-air-quality-sensor](projects/office-air-quality-sensor.md)). *(demo)*

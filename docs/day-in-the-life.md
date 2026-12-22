@@ -1,6 +1,6 @@
 # A Day in the Life
 
-Three worked examples, start to finish. The reference docs explain the machinery; this one
+Four worked examples, start to finish. The reference docs explain the machinery; this one
 shows it running.
 
 Each follows the same four-beat loop, which is worth naming because it's the same every time:
@@ -12,7 +12,7 @@ Each follows the same four-beat loop, which is worth naming because it's the sam
 | **Execute** | You build. Progress and surprises get logged as you go | `deploy-runbook`, project `## Log` |
 | **Close** | The build record freezes; a living page takes over | `wiki-session-close` |
 
-The thing to watch for in all three: **the human makes every judgement call, and the agent
+The thing to watch for in all four: **the human makes every judgement call, and the agent
 does every piece of bookkeeping.** That division is the entire system.
 
 > **On the `/commands` below.** They're Claude Code syntax, because that's what this was built
@@ -22,7 +22,54 @@ does every piece of bookkeeping.** That division is the entire system.
 
 ---
 
-## Example 1 — You saw an ESP32 project on YouTube and want to build it
+## Example 1 — The dishwasher stops draining
+
+The smallest one, and no electronics. Every page in it is in the demo wiki.
+
+### Capture
+
+**1. Tell it.**
+
+```
+The dishwasher stopped mid-programme with water in it. Start a project: repair or replace.
+```
+
+It asks what it needs: how old is the machine, what did it cost, by when does it have to work again.
+You say six years, €620, Saturday.
+
+### Decide
+
+**2. Three options, side by side.** A pump for €38 that you fit yourself, a technician for about
+€140 who can come in nine days, a new machine for about €650 in two weeks. You pick the pump. The
+page records why the technician lost: the date, not the price.
+
+**3. One question you wouldn't have asked yourself.** *"What would you do if it fails again next
+year?"* You say: repair up to €150, replace above that. It goes on the machine's own page, because
+that's where you'll look.
+
+### Execute
+
+**4. A surprise gets written down.** The first pump is the wrong one. Two versions exist, and the
+shop's photo shows the other. *"Order by the model number on the door"* takes one line.
+
+### Close
+
+**5. The record forks.** The [project page](../wiki/projects/completed/dishwasher-repair.md) is done
+and moves to `completed/`. The [machine's page](../wiki/home/entities/dishwasher.md) stays: model
+number, repairs, the limit, what to try first.
+
+### What this bought you
+
+Two years later there's water on the floor. You ask, and get the limit, the filter trick and where
+the model number is, before you've found a towel.
+
+---
+
+## Example 2 — You saw an ESP32 project on YouTube and want to build it
+
+The demo wiki holds this one too, from the
+[abandoned first attempt](../wiki/projects/abandoned/kitchen-tablet-dashboard.md) to the
+[running display](../wiki/home/entities/hallway-display.md).
 
 ### Capture
 
@@ -122,7 +169,7 @@ you which sensor you rejected and why.
 
 ---
 
-## Example 2 — A Telegram bot, and you don't know which repo to use yet
+## Example 3 — A Telegram bot, and you don't know which repo to use yet
 
 This one starts earlier: you don't have a candidate, you have a want.
 
@@ -204,7 +251,7 @@ with dates on it rather than a vague memory.
 
 ---
 
-## Example 3 — Learning to fly FPV drones
+## Example 4 — Learning to fly FPV drones
 
 Not software, not a build. Skill acquisition plus a shopping decision — which is a different
 shape, and the system handles it without special-casing.
@@ -287,7 +334,7 @@ That's a genuinely informed decision instead of a vibe.
 
 ---
 
-## What the three have in common
+## What the four have in common
 
 Different subjects, identical structure:
 

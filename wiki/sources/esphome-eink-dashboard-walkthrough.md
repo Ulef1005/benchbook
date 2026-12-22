@@ -33,12 +33,14 @@ what *not* to do — full refreshes on every update, and a display driver that b
   at, not from what feels responsive.
 - **Some display drivers hold a lock that prevents deep sleep entirely.** Verify sleep current
   with a meter before assuming the configuration works.
-- The ESP32-C6 was chosen over older variants for its lower deep-sleep current and native
-  Thread support, though Thread isn't used in this build.
+- The creator picks the ESP32-C6 over the C3 "mostly for the deep sleep number". **Espressif's
+  datasheets don't support that**; see
+  [the comparison](../knowledge/references/low-power-esp32-boards.md).
 
 ## Content
 
-> Excerpt — the full walkthrough is at the source URL.
+> Excerpt — the full walkthrough is at the source URL. The text stays as the creator said it, also
+> where it is wrong; corrections go into the takeaways above.
 
 "...so the thing that gets everyone the first time is the refresh mode. If you just set it up
 the default way, every single update does a full refresh — that's the flashing you see, black
@@ -49,7 +51,15 @@ clear the ghosting that builds up.
 > The second thing is sleep current. I had a build where I was getting maybe four days out of
 a battery that should have lasted two months, and it turned out the display component was
 holding a lock that stopped the board entering deep sleep at all. It looked fine in the logs.
-You have to actually put a meter on it..."
+You have to actually put a meter on it.
+>
+> And then the wake interval. This is the one nobody thinks about hard enough. If you wake every
+minute you're looking at days of battery life. Fifteen minutes and you're into months. Ask
+yourself how often the thing you're displaying actually changes — for a calendar, it's not
+every minute.
+>
+> Board choice: I went C6 over C3 mostly for the deep sleep number..."
+
 
 ## Sources
 

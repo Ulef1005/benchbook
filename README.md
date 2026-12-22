@@ -6,60 +6,114 @@
 
 <p align="center"><a href="https://ulef1005.github.io/benchbook/">ulef1005.github.io/benchbook</a> — docs, demo wiki, and the contract, rendered</p>
 
-**TL;DR** — benchbook is a personal AI-maintained wiki system. The core idea: you work with an
-AI agent on projects, and instead of losing the reasoning behind decisions, the agent files it
-into a structured markdown wiki — under a written contract that governs what it may write, what
-it must ask you about, and what it can never touch.
+**benchbook is a folder of text files in which your AI agent writes down what you decided, why, and
+what you ruled out.** Later you ask, and it answers from those files, with the page it got it from.
 
-The three key problems it solves:
+It is a template, not an app. You copy this repo, open it in an agent that can read and write files
+(Claude Code, Codex, Cursor or similar), and talk to it. The files are plain markdown in git. They
+come with written rules: what the agent may write, what it has to ask you first, and what it never
+touches.
 
-- **Reasoning decay** — code survives, but *why* you made a decision doesn't. benchbook captures
-  rejected alternatives, the reasoning, and the context alongside the artifact.
-- **Wiki abandonment** — humans stop maintaining wikis because it's tedious. An AI doesn't get
-  bored, so maintenance cost drops to near zero.
-- **Wiki bloat** — the counterintuitive failure mode: when maintenance is free, you get too much
-  content. A significant chunk of the contract exists to make the agent write *less*.
+It's for you if you start many things, such as repairs, builds, purchases or things to learn, and
+months later can't say why you did it that way.
 
 ---
 
-You build something with an LLM on a Tuesday. It works. Three months later you open the
-folder and have no idea why you chose that library, what the two rejected approaches were,
-or which of the four config files is the live one. The code survived. The reasoning didn't.
+## What it looks like
 
-benchbook is the system I use to fix that: a plain markdown wiki, in git, maintained by an AI
-agent under a written contract — a file the model reads at the start of every session that
-tells it what it may create, what it must ask about, and what it is never allowed to touch.
+These answers come from the demo wiki in this repo, shortened here. Copy it and ask the questions
+yourself: the wording will differ, the facts and the pages won't.
 
-It is not tied to any one assistant. Any agentic tool that can read and write files in a repo
-can run it.
+> **You:** The dishwasher doesn't drain again. Should I have it repaired?
+>
+> **Agent:** Up to €150, yes. You set that limit in August, after the last repair (new drain pump,
+> €38). Above it, replace. Clean the filter first; if the pump hums, it's only blocked.
+> Order by the model number on the door: last time the photo in the shop showed the wrong pump.
+> *([dishwasher](wiki/home/entities/dishwasher.md),
+> [dishwasher-repair](wiki/projects/completed/dishwasher-repair.md))*
 
-No app. No database. No embeddings. Just files an agent is disciplined about.
+> **You:** Why can't I update the hallway display?
+>
+> **Agent:** You pinned its firmware in August. The newer version never let the board sleep, and the
+> battery lasted four days instead of five months. The logs looked normal, so measure with a meter
+> before you try again.
+> *([hallway-display](wiki/home/entities/hallway-display.md))*
+
+> **You:** Let's go on with the office sensor.
+>
+> **Agent:** You chose the €35 sensor, because the €12 one jumps when somebody uses a cleaning
+> spray. Nothing is bought, and the plan isn't approved. First open question: where should the
+> reading go?
+> *([handoff](wiki/handoffs/office-air-quality-sensor-handoff.md))*
+
+You didn't write any of those pages. They were filed while the work happened, and you said yes to
+each one.
+
+**A normal week** looks like this:
+
+1. You paste a link, or tell it what you're working on. It proposes a page, and you correct it.
+2. You compare options with it. The one you pick is recorded, and so are the ones you didn't.
+3. You stop halfway. It writes down where, and tomorrow's session starts there.
+4. Every few weeks it checks the wiki for pages that contradict each other and asks you which is
+   right.
+
+[**A Day in the Life**](docs/day-in-the-life.md) walks four examples from start to finish: a broken
+dishwasher, a display built from a video, a chat bot to host yourself, and learning to fly drones.
 
 ---
 
-## See it work
+## Quickstart
 
-The fastest way to understand this is to watch it handle three ordinary tasks. Each one is
-walked step by step in [**A Day in the Life**](docs/day-in-the-life.md):
+You need git and an agent that can read and write files in a folder. benchbook itself is free and
+installs nothing. The agent is yours: its price applies, and what it reads goes to the company that
+runs its model, so don't file what you wouldn't send there.
 
-> **🔧 You saw a funky ESP32 project on YouTube and want to build it.**
-> The video becomes a source page with the transcript embedded. The *build* becomes a separate
-> project page — and nothing gets written until you've approved a plan. Eight months later,
-> when the display goes blank, the pinned library version and the reason it's pinned are one
-> click away.
+```bash
+git clone https://github.com/Ulef1005/benchbook.git my-wiki && cd my-wiki
+```
 
-> **🤖 You want a self-hosted Telegram bot, but don't know which repo to use.**
-> Research four candidates, record why the most popular one lost, then deploy with the seven
-> boring integration steps pre-filled and unticked so none of them get skipped. The bot token
-> never touches the wiki. When the framework ships a major version, release tracking tells you.
+1. **Make it private.** `git remote remove origin`, then push it to a private repo of your own, or
+   keep it on your computer. It will hold private things.
+2. **Start your agent in the folder** and ask it one of the questions above. That is the demo.
+3. **File one thing of your own**: an article, a video, a decision you already made. Say *"ingest
+   this"* or use `/wiki-ingest`. Watch where it files it and correct it.
+4. **Say "remove the demo content"** when you've seen enough. [`wiki/DEMO.md`](wiki/DEMO.md) says
+   what each page shows. Git keeps the old state, so nothing is lost.
+5. **Read [`agents-core.md`](agents-core.md)**, about five minutes. Those are the rules, and they're
+   yours now: change what doesn't fit.
 
-> **🚁 You want to learn to fly FPV drones.**
-> Not software at all. A learning path with gates between phases, a price baseline before you
-> shop, and — the valuable part — every gear option you *rejected*, with your reasoning, dated.
-> So when someone enthusiastically recommends the goggles you already ruled out, you know why.
+Optional, and worth 30 seconds: let the checks run before each commit.
 
-Each example names the command that runs, what you decide versus what the agent does, and
-exactly what ends up written down.
+```bash
+python3 scripts/lint.py                                    # full report
+ln -s ../../scripts/pre-commit.sh .git/hooks/pre-commit    # block commits on errors
+```
+
+Python's standard library only. Errors block a commit, warnings never do, and
+`git commit --no-verify` skips the check when you mean to.
+
+You start with three subject areas: `knowledge`, `home` and `projects`. Rules for books, cooking and
+gaming are in [`domains/`](domains/README.md); add one when you miss it.
+
+**Already using 0.1.0?** See [16 — Upgrading](docs/16-upgrading.md).
+
+---
+
+## What's in the repo
+
+| Part | What it does |
+|---|---|
+| **The contract** (`agents-core.md`) | Short, and read at every session start: hard rules and what needs your approval. The detail and the reasons are in two more files, read when needed. The agent proposes changes to it; it never edits it silently. |
+| **Domains** | Top-level subject areas, shipped as installable **packs** — rules, skills and page types bundled per subject. Three installed by default (`knowledge`, `home`, `projects`); `books`, `cooking` and `gaming` available. |
+| **Page types** | `source`, `entity`, `reference`, `project` — each with a template and required frontmatter. |
+| **Indexes** | Per-domain catalogue files the agent reads *before* answering. This is the retrieval layer. There is no vector store. |
+| **Relations** | A typed graph across the pages — `Subject \| Predicate \| Object` rows drawn from a 36-term controlled vocabulary. Each fact is stored exactly once, so `scripts/relations.py <page>` reads it back from both directions. |
+| **Handoffs and history** | A handoff per project says where the last session stopped and what it ruled out. A history page per thing says what changed and when, so the page itself only says what is true now. |
+| **Skills** | Packaged procedures for the recurring operations: ingest a source, start/open a project, lint the wiki, close a session. Your tool may call these skills, commands, prompts, or rules. |
+| **Checks** | `scripts/lint.py` — every mechanical rule as a dependency-free script. The error-class checks gate commits via a pre-commit hook; judgement checks stay advisory. |
+
+The agent has three roles in it — **Librarian** (files what comes in), **Advisor** (answers from
+what's filed), **Project Manager** (tracks what's in flight).
 
 ---
 
@@ -81,76 +135,19 @@ the third, and the third is the one you actually miss.
 benchbook captures all three as a side effect of working, because the agent that helps you
 build is the same agent that files the record.
 
----
+That creates two problems of its own, and most of the rules here are about them:
 
-## Lineage
-
-This is an instantiation of Andrej Karpathy's
-[LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) pattern — a
-deliberately abstract "idea file" describing three layers (immutable raw sources, an
-LLM-owned wiki, a co-evolved schema file) and three operations (ingest, query, lint). It
-closes by saying the directory structure, schema conventions, page formats and tooling "will
-depend on your domain, your preferences, and your LLM of choice," and invites you to build a
-version that fits.
-
-benchbook is what that turned into after six months of daily use. The three layers and the
-three operations survived unchanged — they're right. Most of this repo is the specifics the
-gist deliberately left open, plus the rules that turned out to be necessary past the scale it
-scopes for.
-
-What got added along the way:
-
-| Addition | Why |
-|---|---|
-| **Domains** as a first-class concept | One flat wiki stops being navigable somewhere in the low hundreds of pages |
-| **A split index** | The gist notes a single index works well at "~hundreds of pages." This one is at 1,597; the index is now one small master file plus a catalogue per domain |
-| **Page types with templates** | source / entity / reference / project, each with required frontmatter and a placement rule |
-| **Projects** | The gist's examples are research, reading, and business. Tracking things *you are building* — phases, rejected options, status — is a different shape and needed its own page type |
-| **Human approval gates** | The gist mentions humans-in-the-loop only for the team case. In personal use they turned out to be the thing that keeps the wiki trustworthy |
-| **Anti-bloat discipline** | See below — this is where experience actually contradicted the theory |
-
-### The one place six months disagreed with the gist
-
-The gist's argument for why this works is that humans abandon wikis because the maintenance
-burden grows faster than the value, and LLMs fix that because they don't get bored and the
-cost of maintenance falls to near zero.
-
-That's true, and it creates a second problem the gist doesn't anticipate: **when maintenance
-costs nothing, you get too much of it.** The failure mode in practice was never a neglected
-wiki. It was a wiki growing faster than anyone could read — logs filling with narrative that
-already existed on a project page, lists mirroring state that then drifted, pages accreting
-past the point of usefulness. Boredom was never the enemy. Enthusiasm was.
-
-So a real chunk of the contract exists to make the agent write *less*, in more specific
-places. The numbers behind those rules are in
-[11 — Keeping It Honest](docs/11-keeping-it-honest.md), and they're the part of this repo I'd
-read first.
-
----
-
-## What it is, concretely
-
-Six moving parts, five of them text and one a short script:
-
-| Part | What it does |
-|---|---|
-| **The contract** (`agents-core.md`) | Read at every session start. Hard rules, page conventions, what needs human approval. The agent proposes changes to it; it never edits it silently. |
-| **Domains** | Top-level subject areas, shipped as installable **packs** — rules, skills and page types bundled per subject. Three installed by default (`knowledge`, `home`, `projects`); `books` and `cooking` available. |
-| **Page types** | `source`, `entity`, `reference`, `project` — each with a template and required frontmatter. |
-| **Indexes** | Per-domain catalogue files the agent reads *before* answering. This is the retrieval layer. There is no vector store. |
-| **Relations** | A typed graph across the pages — `Subject \| Predicate \| Object` rows drawn from a 36-term controlled vocabulary. Each fact is stored exactly once, so `scripts/relations.py <page>` reads it back from both directions. |
-| **Skills** | Packaged procedures for the recurring operations: ingest a source, start/open a project, lint the wiki, close a session. Your tool may call these skills, commands, prompts, or rules. |
-| **Checks** | `scripts/lint.py` — every mechanical rule as a dependency-free script. The error-class checks gate commits via a pre-commit hook; judgement checks stay advisory. |
-
-The agent plays three roles against that structure — **Librarian** (files what comes in),
-**Advisor** (answers from what's filed), **Project Manager** (tracks what's in flight).
+- **Wiki abandonment.** People stop keeping a wiki because it's tedious. An agent doesn't get bored,
+  so the upkeep costs you almost nothing.
+- **Wiki bloat.** When upkeep costs nothing, you get too much of it. A good part of the contract
+  exists to make the agent write *less*.
 
 ---
 
 ## Rules that exist because something broke
 
-Running since May 2026, currently **1,597 pages across 9 domains** with **20 skills** and a
-log going back to the first week. The useful output of that isn't the page count — it's the
+The wiki behind this repo has been running since May 2026. In August 2026 it had **1,597 pages
+across 9 domains** with **20 skills** and a log going back to the first week. The useful output of that isn't the page count — it's the
 rules that are in the contract today only because the obvious version failed in practice:
 
 - **`update` was removed as a valid log operation.** An audit found 17 of 26 recent entries
@@ -194,54 +191,60 @@ an honest post-mortem on the parts that didn't validate.
 
 ---
 
-## Quickstart
+## Lineage
 
-Requires an agentic tool that can read and write files in a repository — [Claude Code](https://claude.com/claude-code),
-Codex, Cursor, or similar. No install script, no dependencies.
+This is an instantiation of Andrej Karpathy's
+[LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) pattern — a
+deliberately abstract "idea file" describing three layers (immutable raw sources, an
+LLM-owned wiki, a co-evolved schema file) and three operations (ingest, query, lint). It
+closes by saying the directory structure, schema conventions, page formats and tooling "will
+depend on your domain, your preferences, and your LLM of choice," and invites you to build a
+version that fits.
 
-```bash
-git clone https://github.com/Ulef1005/benchbook.git my-wiki && cd my-wiki
-```
+benchbook is what that turned into after six months of daily use. The three layers and the
+three operations survived unchanged — they're right. Most of this repo is the specifics the
+gist deliberately left open, plus the rules that turned out to be necessary past the scale it
+scopes for.
 
-Then:
+What got added along the way:
 
-1. **Read `agents-core.md`** — it's the contract. It's meant to be edited; it's yours now.
-2. **Look at the demo content**, then delete it. `wiki/DEMO.md` says what each page
-   demonstrates and gives you the one-line removal command. Keep the folder shape.
-3. **Live on the three installed domains for a while.** `knowledge`, `home` and `projects` are
-   the minimum set that makes the placement rules work. Add a fourth when you reach for it and
-   it isn't there.
-4. **Start your agent in the repo** and say *"read agents-core.md"*. It will greet you and
-   wait. (`CLAUDE.md` and `AGENTS.md` both point at the contract, so most tools pick it up
-   without being asked.)
-5. **Ingest one thing** — an article, a video, a decision you already made — with
-   `/wiki-ingest`. Watch where it files it and correct it. That correction is how the
-   contract gets tuned to you.
-6. **Turn on the checks** (optional, 30 seconds, worth it):
+| Addition | Why |
+|---|---|
+| **Domains** as a first-class concept | One flat wiki stops being navigable somewhere in the low hundreds of pages |
+| **A split index** | The gist notes a single index works well at "~hundreds of pages." The wiki this came from had 1,597 in August 2026; the index is now one small master file plus a catalogue per domain |
+| **Page types with templates** | source / entity / reference / project, each with required frontmatter and a placement rule |
+| **Projects** | The gist's examples are research, reading, and business. Tracking things *you are building* — phases, rejected options, status — is a different shape and needed its own page type |
+| **Human approval gates** | The gist mentions humans-in-the-loop only for the team case. In personal use they turned out to be the thing that keeps the wiki trustworthy |
+| **Anti-bloat discipline** | See below — this is where experience actually contradicted the theory |
 
-   ```bash
-   python3 scripts/lint.py                                    # full report
-   ln -s ../../scripts/pre-commit.sh .git/hooks/pre-commit    # block commits on errors
-   ```
+### The one place six months disagreed with the gist
 
-   Pure standard library — no install, no dependencies. Errors block a commit, warnings never
-   do, and `git commit --no-verify` bypasses it when you mean to.
+The gist's argument for why this works is that humans abandon wikis because the maintenance
+burden grows faster than the value, and LLMs fix that because they don't get bored and the
+cost of maintenance falls to near zero.
 
-Then read [**A Day in the Life**](docs/day-in-the-life.md), which walks three real tasks end
-to end — it'll make the rest of the docs land faster than reading them in order.
+That's true, and it creates a second problem the gist doesn't anticipate: **when maintenance
+costs nothing, you get too much of it.** The failure mode in practice was never a neglected
+wiki. It was a wiki growing faster than anyone could read — logs filling with narrative that
+already existed on a project page, lists mirroring state that then drifted, pages accreting
+past the point of usefulness. Boredom was never the enemy. Enthusiasm was.
+
+So a real chunk of the contract exists to make the agent write *less*, in more specific
+places. The numbers behind those rules are in
+[11 — Keeping It Honest](docs/11-keeping-it-honest.md), and they're the part of this repo I'd
+read first.
 
 ---
 
 ## Documentation
 
-[**A Day in the Life**](docs/day-in-the-life.md) — the three worked examples from the top of
-this page, in full. Start here if you haven't already; the numbered docs below are the
-reference material behind it.
+Start with [**A Day in the Life**](docs/day-in-the-life.md). The numbered pages are the reference
+behind it.
 
 | Doc | What's in it |
 |---|---|
-| [01 — Concept](docs/01-concept.md) | The problem in depth, the lineage, why not Notion/Obsidian/RAG |
-| [02 — The Contract](docs/02-the-contract.md) | `agents-core.md`, session start, hard rules, the satellite-file pattern |
+| [01 — Concept](docs/01-concept.md) | The problem in depth, the lineage, why not a notes app or a file search |
+| [02 — The Contract](docs/02-the-contract.md) | `agents-core.md` and its two companion files, session start, hard rules, the satellite-file pattern |
 | [03 — Architecture](docs/03-architecture.md) | `raw/` → `wiki/` → `scripts/`, immutability, git as the substrate |
 | [04 — Domains](docs/04-domains.md) | What a domain is, the special ones, and the nine in real use |
 | [05 — Page Types](docs/05-page-types.md) | source / entity / reference / project, frontmatter, the Entity Placement Rule |
@@ -255,17 +258,20 @@ reference material behind it.
 | [13 — Privacy](docs/13-privacy.md) | `publish: false`, and sanitising a personal wiki before sharing |
 | [14 — Limits](docs/14-limits.md) | What it's bad at, honestly |
 | [15 — Publishing](docs/15-publishing.md) | Turning the wiki into a website — design before tooling, and why GitHub Pages is the default recommendation |
+| [16 — Upgrading](docs/16-upgrading.md) | From 0.1.0 to the current version, step by step |
 
 ---
 
 ## Status
 
-Early, but no longer sparse. The system is mature; this repo's packaging of it is catching up.
-Docs, contract, skills, demo content, working checks and a live site are all in.
+In daily use since May 2026, by one person. This repo is the cleaned copy of that wiki's rules, so it
+changes when they change, and they change when they break. [CHANGELOG](CHANGELOG.md) lists what's
+new.
 
-The repo tracks the wiki it came from, so it changes when the rules change — and the rules change
-when they break. See [11 — Keeping It Honest](docs/11-keeping-it-honest.md) for what broke most
-recently.
+Questions, ideas and corrections are welcome: [CONTRIBUTING](CONTRIBUTING.md).
+
+**See also:** [q-circle](https://github.com/Ulef1005/q-circle), a way of building and running your
+own apps with agents, by the same author. benchbook doesn't need it, and shares no code with it.
 
 ## License
 

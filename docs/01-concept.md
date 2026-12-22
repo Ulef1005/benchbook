@@ -141,7 +141,7 @@ in the loop. The approval gates are load-bearing, not training wheels — see
 
 ---
 
-**Next:** [A Day in the Life](day-in-the-life.md) — three worked examples showing all of the
+**Next:** [A Day in the Life](day-in-the-life.md) — four worked examples showing all of the
 above actually running. Or go straight to [02 — The Contract](02-the-contract.md) for the
 mechanism.
 

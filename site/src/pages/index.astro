@@ -3,12 +3,15 @@ import Base from "../layouts/Base.astro";
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 const examples = [
-  { kicker: "Ingest", title: "You saw a funky ESP32 project and want to build it",
-    body: "The video becomes a source page with the transcript embedded. The build becomes a separate project page — and nothing gets written until you've approved a plan.", cmd: "/wiki-ingest" },
-  { kicker: "Decide", title: "You want a self-hosted bot, but don't know which repo",
-    body: "Research four candidates, record why the most popular one lost, then deploy with seven boring integration steps pre-filled and unticked.", cmd: "/wiki-project-start" },
-  { kicker: "Learn", title: "You want to learn to fly FPV drones",
-    body: "A learning path with gates between phases, a price baseline before you shop, and every gear option you rejected, with your reasoning, dated.", cmd: "/wiki-project-start" },
+  { kicker: "Something breaks", title: "“The dishwasher doesn't drain again. Repair it?”",
+    body: "Up to €150, yes. You set that limit in August, after the last repair. Clean the filter first; if the pump hums, it's only blocked.",
+    page: "dishwasher", href: "/wiki/home/dishwasher/" },
+  { kicker: "You forgot why", title: "“Why can't I update the hallway display?”",
+    body: "You pinned its firmware in August. The newer version never let the board sleep: four days of battery instead of five months, and nothing in the logs.",
+    page: "hallway-display", href: "/wiki/home/hallway-display/" },
+  { kicker: "You stopped halfway", title: "“Let's go on with the office sensor.”",
+    body: "You chose the €35 sensor; the €12 one jumps when somebody uses a cleaning spray. Nothing is bought yet. Open question: where should the reading go?",
+    page: "office-air-quality-sensor", href: "/wiki/projects/office-air-quality-sensor/" },
 ];
 
 const recall = [
@@ -19,16 +22,18 @@ const recall = [
 
 const parts = [
   { n: "01", t: "The contract", href: "/contract/agents-core/", more: "Read agents-core.md",
-    body: "One file the agent reads at session start: hard rules, page conventions, what needs your approval. It is co-owned — the agent proposes changes to it and never edits it silently." },
+    body: "One short file the agent reads at session start: hard rules, and what needs your approval. The detail is in files it opens only when needed. The agent proposes changes to the rules and never edits them silently." },
   { n: "02", t: "Page types and domains", href: "/docs/05-page-types/", more: "Page types",
     body: "source, entity, reference, project — each with a template, required frontmatter, and a placement rule that decides where a thing goes before you have to think about it." },
   { n: "03", t: "Indexes", href: "/docs/06-indexes/", more: "How retrieval works",
     body: "Per-domain catalogues the agent reads before answering. This is the retrieval layer. No vector store, no embeddings, nothing to re-index after an edit." },
   { n: "04", t: "Relations", href: "/docs/06-indexes/#the-second-axis-relations", more: "The second axis",
     body: "A typed graph across the pages, drawn from a 36-term controlled vocabulary. Each fact is stored exactly once, so a script reads it back from both directions — what runs on this, what backs it up, what a decision touched." },
-  { n: "05", t: "Skills", href: "/docs/10-skills/", more: "The core six",
+  { n: "05", t: "Handoffs and history", href: "/docs/08-logs/", more: "Where things get written",
+    body: "When you stop, the agent writes down where, what's open and what was ruled out; the next session starts there. What changed over time sits on a history page, so the page itself only says what is true now." },
+  { n: "06", t: "Skills", href: "/docs/10-skills/", more: "The core six",
     body: "Packaged procedures for the recurring jobs: ingest a source, start or open a project, stress-test a plan, lint, close a session. They carry a maturity field, because a skill with no uses might be new or might be dead." },
-  { n: "06", t: "Checks", href: "/docs/11-keeping-it-honest/", more: "Keeping it honest",
+  { n: "07", t: "Checks", href: "/docs/11-keeping-it-honest/", more: "Keeping it honest",
     body: "Every mechanical rule as a script you can run in a fresh clone. Errors block a commit through a git hook; warnings never do; anything needing an opinion stays advisory and goes in a report." },
 ];
 
@@ -44,46 +49,46 @@ const problems = [
 <Base title="benchbook">
   <section class="hero">
     <div>
-      <div class="eyebrow">A markdown wiki, in git, kept by an agent</div>
+      <div class="eyebrow">A folder of text files, kept by your AI agent</div>
       <h1>Your AI keeps the wiki.<br /><span>You keep the rules.</span></h1>
-      <p class="lead">You work with an AI agent on projects, and instead of losing the reasoning
-        behind your decisions, the agent files it into a structured markdown wiki — under a written
-        contract that governs what it may write, what it must ask you about, and what it can never
-        touch.</p>
+      <p class="lead">While you work, your AI agent writes down what you decided, why, and what you
+        ruled out. Later you ask, and it answers from those pages. Written rules say what it may
+        write, what it has to ask you first, and what it never touches.</p>
       <div class="cta">
-        <a class="primary" href={`${base}/docs/day-in-the-life/`}>Read the docs →</a>
-        <a class="secondary" href={`${base}/wiki/`}>Browse the demo wiki</a>
+        <a class="primary" href={`${base}/docs/day-in-the-life/`}>See four examples →</a>
+        <a class="secondary" href="https://github.com/Ulef1005/benchbook#quickstart">Copy it from GitHub</a>
       </div>
-      <p class="fine">No app. No database. No embeddings. Just files an agent is disciplined about.</p>
+      <p class="fine">Free, MIT. A template for Claude Code, Codex, Cursor and similar. No app, no database.</p>
     </div>
 
     <div class="terminal" aria-hidden="true">
       <div class="dots"><i></i><i></i><i></i></div>
-      <div><span class="dim">$</span> /wiki-ingest https://youtu.be/…</div>
-      <div class="dim">→ source page drafted · transcript embedded</div>
-      <div class="dim">→ 2 entities proposed <span class="neon">(awaiting approval)</span></div>
-      <div class="dim">→ project page? <span class="bright">y</span></div>
+      <div><span class="dim">you</span> the wrong pump came. two versions exist, order by</div>
+      <div>&nbsp;&nbsp;&nbsp; the number on the door, not the shop's photo</div>
+      <div class="dim">→ noted in dishwasher-repair, 19 August</div>
       <div class="gap"></div>
-      <div><span class="dim">$</span> /wiki-lint</div>
-      <div class="dim">→ 22 pages checked · 0 errors · 1 warning</div>
-      <div class="dim">→ report written · queue drained</div>
+      <div><span class="dim">you</span> fixed. what if it breaks again?</div>
+      <div class="dim">→ your call: up to which price would you repair it?</div>
+      <div><span class="dim">you</span> 150</div>
+      <div class="dim">→ limit added to the dishwasher's page <span class="neon">(ok? y)</span></div>
       <div class="gap"></div>
-      <div><span class="dim">$</span> ./scripts/relations.py esphome</div>
-      <div class="dim">→ 3 edges · <span class="neon">2 stored on other pages</span></div>
+      <div class="dim">two years later</div>
+      <div><span class="dim">you</span> it doesn't drain again. repair it?</div>
+      <div class="dim">→ <span class="bright">up to €150, yes. clean the filter first.</span></div>
     </div>
   </section>
 
   <section class="band">
-    <h2>See it work</h2>
-    <p class="sub">Three ordinary tasks, walked step by step in{" "}
-      <a href={`${base}/docs/day-in-the-life/`}>A Day in the Life</a>.</p>
+    <h2>What you can ask it</h2>
+    <p class="sub">Three questions, answered from the <a href={`${base}/wiki/`}>demo wiki</a> that comes
+      with it. Each card opens the page behind the answer.</p>
     <div class="cards">
       {examples.map((ex) => (
-        <a class="card" href={`${base}/docs/day-in-the-life/`}>
+        <a class="card" href={`${base}${ex.href}`}>
           <span class="kicker">{ex.kicker}</span>
           <span class="t">{ex.title}</span>
           <span class="b">{ex.body}</span>
-          <span class="cmd">{ex.cmd}</span>
+          <span class="cmd">{ex.page} →</span>
         </a>
       ))}
     </div>
@@ -108,7 +113,7 @@ const problems = [
 
   <section class="band">
     <h2>What's actually in the repo</h2>
-    <p class="sub">Six moving parts. Mostly plain markdown, plus 870 lines of dependency-free Python and shell.</p>
+    <p class="sub">Mostly plain markdown, plus a few small scripts that need nothing but Python.</p>
     <div class="problems">
       {parts.map((p) => (
         <div class="problem">
@@ -125,7 +130,7 @@ const problems = [
 
   <section class="band">
     <div class="eyebrow">Problem 01, in practice</div>
-    <p class="quote">“Why did I pick that library three months ago?”</p>
+    <p class="quote">“Why did I do it this way?”</p>
     <div class="recall">
       {recall.map((r) => (<div><b>{r.q}</b><span>{r.a}</span></div>))}
     </div>

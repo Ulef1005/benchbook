@@ -137,27 +137,28 @@ stopped agreeing.
 
 ## What this looks like in practice
 
-A real short session:
+A short session, using the demo wiki's own pages:
 
 ```
-You:    ingest https://example.com/some-article
-Agent:  [reads it] This looks like knowledge/tooling. Confirm?
+You:    ingest this, it's about building an e-ink display with an ESP32
+Agent:  [reads it] This looks like knowledge. Confirm?
 You:    yes
-Agent:  [reads domain rules] Key takeaways: ... Worth noting the third
-        point contradicts what's on your existing page for X.
-You:    good catch, the new one's right
-Agent:  Proposing: 1 source page, 2 entity pages (A, B). A already
-        exists — I'd update it and note the contradiction. Create B?
-You:    yes, but B belongs under projects not knowledge
+Agent:  Three takeaways: refresh mode, sleep, wake interval. One claim
+        I'd not file as fact: they pick the C6 "for the deep sleep
+        number". Your comparison page has the datasheets, and there
+        the C3 is lower.
+You:    good catch. keep the quote, correct the takeaway
+Agent:  Proposing: 1 source page, 2 entity pages (ESPHome, ESP32-C6),
+        and a page for their display. OK?
+You:    not the display. mine will go under home when it exists
 Agent:  [creates, links both ways, updates index + log]
-        Created: source page, entity B. Updated: entity A (contradiction
-        noted). Flagged: comparison page C may need revising.
+        Created: source page, ESPHome, ESP32-C6. The page says where
+        the source and the datasheets disagree, and which one wins.
 ```
 
-That correction in the middle — *"B belongs under projects"* — is the loop that matters. If
-you find yourself making the same correction twice, it belongs in the contract as a rule.
-That's how the contract gets tuned to you, and it's the mechanism by which this stops being
-someone else's schema.
+Two corrections, in both directions: the agent caught the source, and you caught the agent. If you
+find yourself making the same correction twice, it belongs in the contract as a rule. That's how the
+contract gets tuned to you, and it's the mechanism by which this stops being someone else's schema.
 
 ---
 
