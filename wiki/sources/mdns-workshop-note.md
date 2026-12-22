@@ -5,9 +5,9 @@ created: 2026-08-29
 domain: knowledge
 subdomain: null
 publish: true
-tags: [guide, demo, validation-test]
+tags: [guide, demo]
 sources: []
-raw_file: "raw/validation-test-note.md"
+raw_file: "raw/mdns-workshop-note.md"
 ---
 
 # mDNS Workshop Note
@@ -50,9 +50,6 @@ segments on purpose.
 
 ## Sources
 
-No public URL — captured from workshop notes. See `raw/validation-test-note.md` for the
-original dictation.
+No public URL: dictated after a workshop talk. The original is the file named in `raw_file:`.
 
----
-
-*Created as part of a 2026-08-29 end-to-end workflow validation exercise — safe to remove.*
+Produced the entity page [mDNS](../knowledge/entities/mdns.md).

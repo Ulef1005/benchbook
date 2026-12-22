@@ -52,7 +52,11 @@ def label_of(cell):
 
 
 def load_edges():
-    """Parse every ## Relations table into (subj, pred, obj, stored_in) tuples."""
+    """Parse every ## Relations table into (subj, pred, obj, stored_in) tuples.
+
+    A page usually names itself by its title, without a link (`ESPHome | uses | ...`).
+    Such a cell means the page it stands on, so it becomes that page's slug.
+    """
     edges = []
     for dirpath, _, names in os.walk(WIKI):
         for name in sorted(names):
@@ -66,6 +70,14 @@ def load_edges():
             m = re.search(r"^## Relations\s*$(.*?)(?=^## |\Z)", text, re.M | re.S)
             if not m:
                 continue
+            title = re.search(r'^title:\s*"?(.*?)"?\s*$', text, re.M)
+            own = {name[:-3].lower()} | ({title.group(1).lower()} if title else set())
+
+            def node(cell):
+                if slug_of(cell):
+                    return slug_of(cell), True
+                return (name[:-3], True) if label_of(cell).lower() in own else (label_of(cell), False)
+
             for line in m.group(1).split("\n"):
                 if not line.strip().startswith("|"):
                     continue
@@ -74,12 +86,13 @@ def load_edges():
                     continue
                 if not set(cells[0]) - set("-: "):
                     continue  # separator row
+                (subject, subject_is_page), (obj, object_is_page) = node(cells[0]), node(cells[2])
                 edges.append({
-                    "subject": slug_of(cells[0]) or label_of(cells[0]),
-                    "subject_is_page": slug_of(cells[0]) is not None,
+                    "subject": subject,
+                    "subject_is_page": subject_is_page,
                     "predicate": re.sub(r"[`*]", "", cells[1]).strip(),
-                    "object": slug_of(cells[2]) or label_of(cells[2]),
-                    "object_is_page": slug_of(cells[2]) is not None,
+                    "object": obj,
+                    "object_is_page": object_is_page,
                     "note": label_of(cells[2]),
                     "stored_in": os.path.relpath(path, ROOT),
                 })

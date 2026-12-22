@@ -38,7 +38,7 @@ genuinely need that, add a search tool as a supplement — the index stays the p
 The original design was one index file. That's what the pattern this system came from
 describes, and it notes the approach works well at roughly hundreds of pages.
 
-The live wiki is at 1,597. Well past that.
+The wiki this repo comes from had 1,597 pages in August 2026. Well past that.
 
 The fix wasn't embeddings — it was splitting the index by domain:
 

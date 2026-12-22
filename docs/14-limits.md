@@ -2,7 +2,7 @@
 
 ## What it's bad at
 
-Honest list, from actually running it.
+Honest list, from actually running it. The numbers are from August 2026.
 
 ### It is not autonomous
 
@@ -15,7 +15,7 @@ If you want a system that files things unattended, this isn't it.
 
 ### Bulk imports distort everything
 
-The books domain is roughly **47% of all pages** in the live wiki, from one library import.
+The books domain was roughly **47% of all pages** in the live wiki, from one library import.
 That's not a problem in itself, but it means page counts stop reflecting where the value or
 the work is, and one domain's conventions end up over-represented in anything measured
 wiki-wide.
@@ -24,7 +24,7 @@ Import in bulk if you need to. Just don't trust aggregate statistics afterwards.
 
 ### The schema sprawls at the edges
 
-Five page types in the live wiki have **exactly one page each** — types created for a single
+Five page types in the live wiki had **exactly one page each** — types created for a single
 document that never recurred. Each was locally reasonable and collectively they're clutter,
 because a type with one instance is just a page with extra ceremony.
 

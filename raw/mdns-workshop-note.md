@@ -1,3 +1,10 @@
+<!--
+  DEMO raw file: a dictated note, with no URL to link to.
+
+  Ingesting this produced:
+    wiki/sources/mdns-workshop-note.md
+-->
+
 Quick note from a workshop talk on mDNS (multicast DNS, RFC 6762). It lets devices on a local
 network resolve hostnames like `printer.local` without a central DNS server — each device
 answers for its own name by listening on the multicast address 224.0.0.251 (or the IPv6

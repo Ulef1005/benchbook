@@ -28,6 +28,7 @@ const chips = [d.domain, d.subdomain, d.status && `status: ${d.status}`, ...d.ta
 <style>
   .shell { display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr) 268px; align-items: start; }
   article { padding: 2.25rem 2.75rem 4.5rem; }
+  article > :global(h1 ~ h1) { display: none; }   /* a page's own `# Title` repeats the frontmatter title */
   .badges { display: flex; gap: 0.625rem; flex-wrap: wrap; margin-bottom: 1rem;
     font-family: var(--mono); font-size: 0.6875rem; }
   .type { background: var(--neon); color: var(--graphite); font-weight: 600;

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for lint.py: each check fires on a page that breaks its rule, and stays quiet on a good one.
+"""Tests for lint.py and relations.py: each check fires on a page that breaks its rule, and stays quiet on a good one.
 
     python3 scripts/test_lint.py
 
@@ -16,6 +16,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lint  # noqa: E402
+import relations  # noqa: E402
 
 ENTITY = {"title": "Lamp", "type": "entity", "created": "2026-01-02", "domain": "home",
           "publish": "false", "status": "owned", "tags": "[light]", "sources": "[]"}
@@ -304,6 +305,26 @@ class LintTest(unittest.TestCase):
     def test_history_does_not_count_as_length(self):
         self.lamp(LONG + "\n## Change History\n\n" + "word " * 3100)
         self.assertNotIn("consider splitting", self.run_lint()[1])
+
+
+
+class RelationsTest(unittest.TestCase):
+    """A page names itself by its title, without a link. The lookup must still find those edges."""
+
+    def test_a_page_named_by_its_title_is_that_page(self):
+        root = Path(tempfile.mkdtemp(prefix="rel-")).resolve()
+        self.addCleanup(shutil.rmtree, root)
+        head = "## Relations\n\n| Subject | Predicate | Object |\n|---|---|---|\n"
+        (root / "big-lamp.md").write_text(
+            page({**ENTITY, "title": '"Big Lamp"'}, head + "| Big Lamp | uses | [Bulb](bulb.md) |\n"
+                 "| Big Lamp | is_a | lamp |\n"), encoding="utf-8")
+        (root / "bulb.md").write_text(page({**ENTITY, "title": "Bulb"}), encoding="utf-8")
+        with mock.patch.multiple(relations, WIKI=str(root), ROOT=str(root)):
+            edges = relations.load_edges()
+        self.assertEqual(2, len(relations.neighbourhood(edges, "big-lamp", 1)[1]))
+        (_, edge), = relations.neighbourhood(edges, "bulb", 1)[1]
+        self.assertEqual(("big-lamp", True), (edge["subject"], edge["subject_is_page"]))
+        self.assertEqual([False], [e["object_is_page"] for e in edges if e["object"] == "lamp"])
 
 
 if __name__ == "__main__":

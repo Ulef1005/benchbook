@@ -6,7 +6,7 @@ domain: knowledge
 subdomain: null
 publish: true
 status: reference-only
-tags: [demo, validation-test]
+tags: [demo]
 sources: ["mdns-workshop-note"]
 ---
 
@@ -24,7 +24,6 @@ smart-home device auto-discovery.
 
 | Subject | Predicate | Object |
 |---|---|---|
-| [ESPHome](esphome.md) | `uses` | mDNS |
 | mDNS | `enables` | zero-config service discovery |
 | mDNS | `requires` | link-local multicast (224.0.0.251, UDP 5353) |
 
@@ -44,7 +43,3 @@ segmentation before assuming a device-side fault.
 ## Sources
 
 - [mDNS Workshop Note](../../sources/mdns-workshop-note.md)
-
----
-
-*Created as part of a 2026-08-29 end-to-end workflow validation exercise — safe to remove.*
