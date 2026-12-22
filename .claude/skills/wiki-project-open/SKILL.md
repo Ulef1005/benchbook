@@ -42,6 +42,15 @@ If nothing matches, say so and offer `/wiki-project-start`.
 
 ---
 
+## Step 2.2 — Read its handoff
+
+If `wiki/handoffs/<slug>-handoff.md` exists, read it and the pages its `## Read First` names. It says
+where the last session stopped and what was already ruled out: **don't propose a ruled-out option
+again** without new evidence. Where it disagrees with the project page, the page wins; say so. If
+`written:` is more than 14 days ago, treat it as a hint. No handoff is normal.
+
+---
+
 ## Step 2.5 — Load the project's relation neighbourhood
 
 ```bash
@@ -82,6 +91,8 @@ No walls of text. This shape:
 
 **Open questions:** <count> — <the first one, if any>
 
+**Next step:** <the first item of the handoff's ## Next Steps, or leave this line out>
+
 **Current phase:** <the first unchecked phase, or "plan not yet approved">
 ```
 
@@ -119,6 +130,9 @@ On any move: **update inbound links elsewhere in the wiki** — the path just ch
 **`on-hold` and `abandoned` require a recorded reason.** Ask for one if the user doesn't give
 it. Without it, a future reader can't tell "finished" from "blocked" from "gave up", and those
 demand completely different responses.
+
+**If the project is finished and has a handoff**, move anything still open to its page, then ask
+whether to delete the handoff.
 
 **If the project produced something that runs**, confirm the final-step operational entity page
 exists before moving it to `completed/` — or note in the `## Log` which existing page covers it.

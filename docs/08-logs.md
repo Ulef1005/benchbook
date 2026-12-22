@@ -70,7 +70,8 @@ Removing the operation forced every one of those events somewhere better:
 | The event | Where it belongs | Why not the log |
 |---|---|---|
 | Project progress, decisions, build narrative | that project's own `## Log` section | you'd look for it on the project page, not by date |
-| Infrastructure or entity state change | that entity's `## Change History` | the entity page is the single source for its own state |
+| Infrastructure or entity state change | that entity's history page | the entity page holds what is true now, its history page how it got there |
+| Where today's session stopped | a handoff | the next session needs it once; a log is forever |
 
 The resulting heuristic, which generalises well beyond this system:
 
@@ -87,11 +88,31 @@ Worth being explicit, because the naming collides:
 |---|---|---|
 | The global log | Wiki-structural events | Newest at bottom |
 | A project's `## Log` | That project's progress and decisions | Newest at bottom |
-| An entity's `## Change History` | That thing's state changes | **Newest at top** |
+| An entity's history page | That thing's state changes | **Newest at top** |
 
 The ordering inconsistency is intentional. The global log and project logs are read as
 timelines, front to back. A change history is read top-down to answer "what changed most
 recently," so the newest entry goes where your eye lands first.
+
+---
+
+## The handoff — the one that gets overwritten
+
+A log is written for someone looking back. A **handoff** is written for the next session, which
+starts with no memory of this one. It says what is half finished, what to do first, and what was
+tried and ruled out.
+
+That last part earns its place most often. An agent that doesn't know a dead end was already walked
+will suggest it again, with confidence, because it *is* the obvious idea.
+
+It lives in `wiki/handoffs/`, one file per piece of work, and each close **overwrites** the last
+one. Two rules stop it from turning into the todo list this wiki had to delete twice:
+
+- **It holds nothing that isn't also on a page.** Decisions go into the project's `## Log` first.
+- **It expires.** After 14 days LINT notes it, and the agent treats it as a hint.
+
+`wiki-session-close` writes it, `wiki-project-open` reads it. The template is in
+[agents-page-conventions.md](../agents-page-conventions.md).
 
 ---
 

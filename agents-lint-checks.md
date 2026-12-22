@@ -37,6 +37,8 @@ repeatable, and runnable on every commit.
 | Project relations | `agents-page-conventions.md § Project Relations` | `## Relations` missing on an `active`/`planned` project, or not positioned directly after `## Summary` = error. Closed projects are out of scope |
 | Reference page audit | `agents-page-conventions.md § Reference Page Conventions` | fewer than 4 compared entities = conversion candidate; no enforcement |
 | Claim-level citations | `agents-page-conventions.md § Claim-level citations` | opt-in on `reference` pages: citation without a source, source never cited, duplicate `id` = warning. Checks attribution, not truth |
+| History pages | `agents-page-conventions.md § Change History Conventions` | strikethrough on an opted-in live page, a history page without its live page or outside a `history/` folder = error; missing `## Current State`, missing history page or link either way, dated entries still on the live page, entries not newest first = warning |
+| Handoffs | `agents-page-conventions.md § Handoff Conventions` | wrong folder or filename, `written:` missing or in the future = error; missing section = warning; older than 14 days = note |
 | Contract size | `agents-core.md` Hard Rule 11 | `agents-core.md` over its word limit = warning: it is read every session |
 | Index coverage + orphans | `agents-core-detail.md § 6 Index` | page missing from all index files = warning; dead index link = error; zero inbound links = warning, unless `standalone-reference` tagged |
 | Page length | `agents-core.md` Hard Rule 10 | measured **excluding** append-only sections; `project` and `source` exempt; `entity` threshold higher. Report the worst offenders and a total count, not every breach |

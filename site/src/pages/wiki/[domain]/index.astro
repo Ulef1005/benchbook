@@ -19,7 +19,7 @@ const { entries } = Astro.props;
 const groups = await wikiNav();
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const types = [...new Set(entries.map((e) => e.data.type))];
-const order = ["source", "entity", "reference", "project", "overview", "person"];
+const order = ["source", "entity", "reference", "project", "overview", "person", "history", "handoff"];
 const sorted = [...entries].sort((a, b) =>
   order.indexOf(a.data.type) - order.indexOf(b.data.type) || a.data.title.localeCompare(b.data.title));
 

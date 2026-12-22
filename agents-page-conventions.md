@@ -11,7 +11,7 @@
 ```yaml
 ---
 title: "Page Title"
-type: source | entity | reference | overview | project
+type: source | entity | reference | overview | project | history | handoff
 created: YYYY-MM-DD
 domain: knowledge | projects | null
 subdomain: <value> | null
@@ -124,26 +124,80 @@ pages representing a specific thing you own and operate, whose configuration, so
 setup changes meaningfully over time. Excluded: static spec-sheet entities, project pages
 (they already have `## Log`), and people pages.
 
-**Two required sections** when `change_history: true` is set:
+**Two files** when `change_history: true` is set:
 
-| Section | Position | Purpose |
+| File | Holds | Written |
 |---|---|---|
-| `## Current State` | Near the top, after `## Summary` | Key-facts snapshot, **overwritten in place** when state changes. Versions, config, what's deployed right now. |
-| `## Change History` | Last main section | Append-only, **newest first**. What changed and when. |
+| the page itself | `## Current State` near the top, after `## Summary`: versions, config, what's deployed right now | **overwritten in place** |
+| `history/<slug>-history.md` beside it | `## Change History`: what changed, when and why | append-only, **newest first** |
 
-**Entry format:**
+The live page ends with a `## Change History` section that holds one link and nothing else:
 
 ```
-- YYYY-MM-DD — event description ([Source](../../sources/source-page.md) or free text)
+## Change History
+
+[Hallway Display — history](history/hallway-display-history.md)
 ```
+
+The history page:
+
+```yaml
+---
+title: "Hallway Display — history"
+type: history
+created: YYYY-MM-DD
+domain: home            # same as the live page
+publish: false          # same as the live page
+sources: []
+---
+```
+
+It links back to the live page under its title, then carries `## Change History` with one entry per
+change:
+
+```
+- YYYY-MM-DD — event description ([Source](../../../sources/source-page.md) or free text)
+```
+
+**No strikethrough on the live page.** Replace the old value, and write the old one into the history
+entry: `Wake interval 5 min → 15 min`. History pages are not listed in an index; the live page links
+to them.
 
 **Ordering** is newest-first, intentionally opposite to `wiki/log/log.md` (newest at bottom).
-The page section is read top-down for "what changed most recently"; the log is read as a
-timeline.
+A history is read top-down for "what changed most recently"; the log is read as a timeline.
 
-**Split rule — Change History vs global log:** page-local state changes (version bumps, config
-changes, hardware swaps) → `## Change History`. Page creation, cross-cutting milestones, and
+**Split rule — history page vs global log:** page-local state changes (version bumps, config
+changes, hardware swaps) → the history page. Page creation, cross-cutting milestones, and
 significant operations → `wiki/log/log.md`.
+
+## Handoff Conventions
+
+`wiki/handoffs/<slug>-handoff.md` tells the next session where the last one stopped. `<slug>` is the
+project page's slug, or `wiki` for general work.
+
+```yaml
+---
+title: "Office Air Quality Sensor — handoff"
+type: handoff
+created: YYYY-MM-DD
+written: YYYY-MM-DD     # today, at every rewrite
+domain: null
+publish: false
+sources: []
+---
+```
+
+| Section | Holds |
+|---|---|
+| `## Summary` | what the last session did, 2–4 sentences |
+| `## Read First` | links to the pages the next session needs, and no others |
+| `## State` | what is finished, half finished, waiting for someone |
+| `## Open Threads` | open points, then **Ruled out:** what was tried and why it failed |
+| `## Next Steps` | numbered; the first one can be started right away |
+
+**Facts, not rules.** A rule the next session must follow belongs in the contract, a decision in the
+project's `## Log`. If overwriting the file would lose something, that something is in the wrong
+place: move it first. When the project is finished, the handoff has done its job: ask, then delete it.
 
 ## Source Page Conventions
 

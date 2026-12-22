@@ -25,7 +25,7 @@ One to three lines. ~40 words maximum.
 Valid ops: `ingest`, `create`, `lint`, `query`, `skill`.
 
 **There is deliberately no `update` op.** Project progress belongs in that project's `## Log`;
-entity state changes belong in that entity's `## Change History`. See
+entity state changes belong on that entity's history page. See
 `agents-core.md § 6 Log` for why.
 
 ---

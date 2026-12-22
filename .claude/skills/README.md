@@ -40,10 +40,10 @@ The **core six** — domain-independent, used in every wiki regardless of subjec
 |---|---|---|
 | `wiki-ingest` | `tested` | The full ingest workflow — detect, extract, propose domain, dispatch, post-flight |
 | `wiki-project-start` | `tested` | Create a project page with all required sections and a **gated** plan stub |
-| `wiki-project-open` | `tested` | Orient to an existing project — status, relations, last activity, open questions |
+| `wiki-project-open` | `tested` | Orient to an existing project — handoff, status, relations, last activity, open questions |
 | `wiki-project-review` | `tested` | Attack a plan one question at a time, before anything is built |
 | `wiki-lint` | `tested` | Full maintenance pass — mechanical script, judgement checks, dated report |
-| `wiki-session-close` | `tested` | Verify, log, gate-check, commit, push |
+| `wiki-session-close` | `tested` | Write the handoff, verify, log, gate-check, commit, push |
 
 Plus one that is not a wiki operation at all:
 

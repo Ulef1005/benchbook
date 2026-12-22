@@ -151,6 +151,8 @@ never link a `raw/` path from the body.
 | reference | `<domain>/references/` (only when a source ranks/compares 4+ entities) |
 | project | `wiki/projects/` (+ `completed/`, `abandoned/`) |
 | overview | `wiki/overview.md` |
+| history | `history/<slug>-history.md`, next to the page it belongs to |
+| handoff | `wiki/handoffs/<slug>-handoff.md` (global, flat) |
 
 **Channel/author entity trigger** — propose at the **3rd** source from one origin, tracked via
 the `channel:` frontmatter field. Template → `agents-domain-knowledge.md`.
@@ -177,11 +179,19 @@ a general activity log. The two things most often mis-filed here:
 | Kind of change | Belongs in | Why not log.md |
 |---|---|---|
 | Project progress, decisions, build narrative | that project's `## Log` | you'd look for it on the project page, not by date |
-| Entity state change (versions, config, deployments) | that entity's `## Change History` | the entity page is the single source for its own state |
+| Entity state change (versions, config, deployments) | that entity's history page | the entity page holds what is true now, its history page how it got there |
+| Where a session stopped | the handoff | it is overwritten; a log is not |
 
 `update` is deliberately **not** a valid op: it was the escape hatch that
 made this file grow about ten times faster than intended. If an event seems to need a long log entry,
 that's the signal it belongs on a page instead — with at most a one-line pointer here.
+
+**Handoff (`wiki/handoffs/<slug>-handoff.md`):** what the next session needs to go on, written by
+`wiki-session-close` when work is left open. One file per piece of work, named after its project
+page, or `wiki` for general work. It is **overwritten** at each close; git keeps the older ones. It
+points at pages and repeats none of them: a decision goes into the project's `## Log` first, then
+the handoff may mention it. Older than 14 days, treat it as a hint and check it against the pages.
+Not listed in any index. Template: `agents-page-conventions.md`.
 
 **Overview (`wiki/overview.md`):** `## Themes` (cross-cutting synthesis) + `## By Domain` (one
 paragraph each).

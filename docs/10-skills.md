@@ -156,6 +156,9 @@ because they move files.
 done, the interesting part is over, and committing feels like paperwork. An uncommitted session
 is, for practical purposes, a session that didn't happen.
 
+It writes the **handoff** first: where you stopped, the next step, and what was ruled out, so the
+next session doesn't begin by suggesting it again (see [08 — Logs](08-logs.md)).
+
 Making it one command turns "I should commit this" into something you actually do. But it also
 runs a verification gate you'd never run by hand — link resolution, table arithmetic, commit
 message accuracy against the real diff, and a **destructive-overwrite check** on log and

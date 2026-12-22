@@ -31,11 +31,11 @@ SKILLS_DIR = ROOT / ".claude" / "skills"
 
 # Domains are *derived from the folder tree*, not hardcoded -- installing a domain pack
 # creates its folder, and a constant here would silently go stale the day you do that.
-GLOBAL_FOLDERS = {"sources", "people", "log"}
+GLOBAL_FOLDERS = {"sources", "people", "log", "handoffs"}
 
 # Page types. Extend this when you install a pack that adds types (books adds author/
 # series/candidate; cooking adds recipe) -- the pack's README says so.
-TYPES = {"source", "entity", "reference", "overview", "project"}
+TYPES = {"source", "entity", "reference", "overview", "project", "history", "handoff"}
 PACK_TYPES = {"book", "author", "series", "candidate", "recipe", "trip"}
 
 ENTITY_STATUS = {"owned", "considered", "retired", "reference-only"}
@@ -68,7 +68,7 @@ DEPLOYED_SECTIONS = ["## Version Control", "## Backup Concept", "## Cron Jobs"]
 
 BLOAT_WORDS = 500
 BLOAT_WORDS_BY_TYPE = {"entity": 3000}      # hubs are dense on purpose
-BLOAT_EXEMPT_TYPES = {"project", "source", "reference", "trip"}
+BLOAT_EXEMPT_TYPES = {"project", "source", "reference", "trip", "history", "handoff"}
 BLOAT_SHOW = 10                              # the rest is a standing backlog, not a list
 THIN_WORDS = 60
 
@@ -78,6 +78,8 @@ INDEX_ENTRY_WORDS = 30                       # per-entry cap in index files
 INDEX_ENTRY_SHOW = 10
 
 RAW_ARCHIVE_DAYS = 14
+HANDOFF_STALE_DAYS = 14
+HANDOFF_SECTIONS = ["## Summary", "## Read First", "## State", "## Open Threads", "## Next Steps"]
 LOG_MAX_LINES = 500
 LOG_VALID_OPS = {"ingest", "create", "lint", "query", "skill"}  # `update` deliberately absent
 LOG_ENTRY_MAX_WORDS = 40
@@ -206,6 +208,12 @@ def relations_block(body):
     """
     m = re.search(r"^## Relations\s*$(.*?)(?=^## |\Z)", body, re.M | re.S)
     return (m.group(1), m.start()) if m else (None, -1)
+
+
+def section(body, heading):
+    """Text of the section with exactly this heading, or None."""
+    m = re.search(rf"^{re.escape(heading)}\s*$(.*?)(?=^## |\Z)", body, re.M | re.S)
+    return m.group(1).strip() if m else None
 
 
 def rel(p):
@@ -345,6 +353,69 @@ def main():
         for i in sorted({i for i in ids if ids.count(i) > 1}):
             rep.warn("Citations", f"{rel(path)}: duplicate source id `{i}`")
 
+    # ---- History pages: the live page says what is true now, its sibling how it got there
+    for path, (fm, body) in pages.items():
+        if str(fm.get("change_history", "")).lower() != "true":
+            continue
+        text = strip_code(body)
+        if re.search(r"~~[^\n]+?~~", text):
+            rep.err("History", f"{rel(path)}: strikethrough on a live page — replace the value, "
+                               f"and move the old one to the history page")
+        if section(body, "## Current State") is None:
+            rep.warn("History", f"{rel(path)}: `change_history: true` but no `## Current State`")
+        hist = path.parent / "history" / f"{path.stem}-history.md"
+        if hist not in pages:
+            rep.warn("History", f"{rel(path)}: no history page at {rel(hist)}")
+        pointer = section(body, "## Change History") or ""
+        if hist.resolve() not in [resolve_md_link(k, path) for _, k in MD_LINK_RE.findall(pointer)]:
+            rep.warn("History", f"{rel(path)}: `## Change History` must link to "
+                                f"history/{path.stem}-history.md")
+        if re.search(r"^\s*[-*#]+ \[?\d{4}-\d{2}-\d{2}", pointer, re.M):
+            rep.warn("History", f"{rel(path)}: dated entries belong on the history page")
+    for path, (fm, body) in pages.items():
+        if fm.get("type") != "history":
+            continue
+        if path.parent.name != "history" or not path.stem.endswith("-history"):
+            rep.err("History", f"{rel(path)}: a history page is named history/<slug>-history.md")
+            continue
+        live = path.parent.parent / f"{path.stem[:-len('-history')]}.md"
+        if live not in pages:
+            rep.err("History", f"{rel(path)}: its live page {rel(live)} does not exist")
+        else:
+            if str(pages[live][0].get("change_history", "")).lower() != "true":
+                rep.warn("History", f"{rel(live)}: has a history page but no `change_history: true`")
+            if live.resolve() not in [resolve_md_link(k, path) for _, k in MD_LINK_RE.findall(body)]:
+                rep.warn("History", f"{rel(path)}: no link back to its live page")
+        dates = re.findall(r"^\s*[-*#]+ \[?(\d{4}-\d{2}-\d{2})",
+                           section(body, "## Change History") or "", re.M)
+        if not dates:
+            rep.warn("History", f"{rel(path)}: no dated entries under `## Change History`")
+        elif dates != sorted(dates, reverse=True):
+            rep.warn("History", f"{rel(path)}: entries are not newest first")
+
+    # ---- Handoffs: right place, dated, complete, not stale
+    for path, (fm, body) in pages.items():
+        in_folder = path.parent == WIKI / "handoffs"
+        if fm.get("type") != "handoff" and not in_folder:
+            continue
+        if not (in_folder and fm.get("type") == "handoff" and path.stem.endswith("-handoff")):
+            rep.err("Handoffs", f"{rel(path)}: a handoff has `type: handoff` and is named "
+                                f"wiki/handoffs/<slug>-handoff.md")
+            continue
+        try:
+            written = date.fromisoformat(str(fm.get("written", "")))
+        except ValueError:
+            rep.err("Handoffs", f"{rel(path)}: `written:` is missing or not YYYY-MM-DD")
+        else:
+            if written > date.today():
+                rep.err("Handoffs", f"{rel(path)}: `written: {written}` is in the future")
+            elif (date.today() - written).days > HANDOFF_STALE_DAYS:
+                rep.note("Handoffs", f"{rel(path)}: written {written}, older than "
+                                     f"{HANDOFF_STALE_DAYS} days — check it against its pages")
+        for sec in HANDOFF_SECTIONS:
+            if section(body, sec) is None:
+                rep.warn("Handoffs", f"{rel(path)}: missing `{sec}`")
+
     # ---- Contract size: the file every session loads
     core = ROOT / "agents-core.md"
     if core.is_file():
@@ -456,7 +527,7 @@ def main():
                 inbound[target] += 1
 
     for path, (fm, body) in pages.items():
-        if fm.get("type") == "overview" or path.name.startswith("index"):
+        if fm.get("type") in ("overview", "history", "handoff") or path.name.startswith("index"):
             continue
         tags = fm.get("tags", [])
         tags = tags if isinstance(tags, list) else [tags]

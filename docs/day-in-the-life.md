@@ -92,6 +92,9 @@ which interviews you one question at a time about what you haven't thought throu
 
 **8. You build.** Each session appends to the project's `## Log` — what you did, what worked.
 
+If you stop halfway, `/wiki-session-close` writes a **handoff**: what is half done, what to do first,
+what was ruled out. Tomorrow's session reads it before it says anything.
+
 **9. Something breaks.** The display library needs a specific version; the newer one silently
 renders nothing. That goes in the log **with the version number and the symptom**, because
 that exact detail is what you will need and will not remember.
@@ -107,13 +110,12 @@ page with `change_history: true`.
 The record forks. The **project page** freezes and moves to `completed/` — how this came to
 exist, what was rejected, what went wrong. The **entity page** becomes the living document —
 what firmware version is on it right now, what the pinned library versions are, what changed
-last month.
+last month. Its dated changes go on a history page next to it.
 
 ### What this bought you
 
 Eight months later the display goes blank. You open the entity page's `## Current State`,
-see the pinned library version and a one-line change-history entry explaining why it's
-pinned, and you're done in ninety seconds instead of an evening.
+see the pinned library version, follow the link to its history for why it's pinned, and you're done in ninety seconds instead of an evening.
 
 And when you consider adding a second sensor, the project page's options table already tells
 you which sensor you rejected and why.
@@ -190,12 +192,12 @@ precisely what you fail to record and desperately need eighteen months later.
 ### Close
 
 **10. Operational entity page** with `## Current State` — version, host, backup target,
-monitoring check — and an append-only `## Change History`. Project page moves to `completed/`.
+monitoring check — and an append-only history page next to it. Project page moves to `completed/`.
 
 ### What this bought you
 
 The framework ships a new major version. Release tracking flags it, because `repo_url` was set
-back in step 3. You upgrade, append one line to the change history, done.
+back in step 3. You upgrade, append one line to the history page, done.
 
 And when a friend asks "what should I use for a Telegram bot?", you have a comparison page
 with dates on it rather than a vague memory.
